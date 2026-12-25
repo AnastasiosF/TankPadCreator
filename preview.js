@@ -397,6 +397,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
     update,
     view,
     zoomBy: (v) => scale(zoom + v),
+    footprint: () => flat.userData.footprint,
     outlines: () => flat.userData.outlines,
     current: () => {
       if ((model && !bike) || !valid) return null;

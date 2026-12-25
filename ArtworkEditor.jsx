@@ -1,3 +1,4 @@
+import { t } from "./locale";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { layout } from "./artwork";
 const path = (r) => "M" + r.map((p) => p.join(",")).join("L") + "Z";
@@ -68,8 +69,8 @@ export default function ArtworkEditor({ design: s, outlines, close, apply }) {
   return (
     <dialog className="artEditor" ref={ref} onCancel={close}>
       <div className="line">
-        <h2>Position artwork</h2>
-        <button onClick={close}>Cancel</button>
+        <h2>{t("Position artwork")}</h2>
+        <button onClick={close}>{t("Cancel")}</button>
       </div>
       <div className="locations">
         {items.map((a) => (
@@ -78,10 +79,10 @@ export default function ArtworkEditor({ design: s, outlines, close, apply }) {
             className={a.key === key ? "active" : ""}
             onClick={() => select(a.key)}
           >
-            {a.key === "text" ? "Text" : "Logo"}
+            {t(a.key === "text" ? "Text" : "Logo")}
           </button>
         ))}
-        <button onClick={() => move(item.initial)}>Reset</button>
+        <button onClick={() => move(item.initial)}>{t("Reset")}</button>
       </div>
       <svg
         ref={svg}
@@ -189,12 +190,13 @@ export default function ArtworkEditor({ design: s, outlines, close, apply }) {
       <p className="credit">
         {s.logo?.simplified &&
           "Logo simplified for printing. Check small details and cutouts. "}
-        Drag to move. Use ↘ to resize and ↻ to rotate. Faded areas outside the
-        pad are trimmed.
+        {t(
+          "Drag to move. Use ↘ to resize and ↻ to rotate. Faded areas outside the pad are trimmed.",
+        )}
       </p>
       <div className="line">
         <label>
-          Size {Math.round(pose.scale * 100)}%
+          {t("Size")} {Math.round(pose.scale * 100)}%
           <input
             type="range"
             min="15"
@@ -204,7 +206,7 @@ export default function ArtworkEditor({ design: s, outlines, close, apply }) {
           />
         </label>
         <label>
-          Angle {pose.angle}°
+          {t("Angle")} {pose.angle}°
           <input
             type="range"
             min="-180"
@@ -225,7 +227,7 @@ export default function ArtworkEditor({ design: s, outlines, close, apply }) {
           close();
         }}
       >
-        Apply artwork
+        {t("Apply artwork")}
       </button>
     </dialog>
   );

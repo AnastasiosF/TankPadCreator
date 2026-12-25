@@ -1,0 +1,94 @@
+import { chromium } from "playwright";
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+import { PDFDocument } from "pdf-lib";
+import { inflateSync } from "node:zlib";
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+  args: ["--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await browser.newPage();
+  await p.goto(process.env.APP_URL || "http://localhost:5173");
+  p.on("pageerror", console.error);
+  p.on("console", (msg) => {
+    if (msg.type() === "error") console.error(msg.text());
+  });
+  const preset = p.locator(".adv button").nth(1);
+  await preset.click();
+  async function check(name, count) {
+    await p.click("#fitPdf");
+    const [download] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#confirm"),
+    ]);
+    const pages = (
+      await PDFDocument.load(await readFile(await download.path()))
+    ).getPages();
+    assert.equal(pages.length, count);
+    let first;
+    for (const page of pages) {
+      const stream = inflateSync(
+        page.node.Contents().lookup(0).getContents(),
+      ).toString();
+      const cut = stream.split("W\nn\n")[1]?.split("\nQ")[0];
+      const mm = 72 / 25.4;
+      assert.equal(page.getWidth(), (count === 1 ? 210 : 297) * mm);
+      assert.equal(page.getHeight(), (count === 1 ? 297 : 210) * mm);
+      assert(cut.includes(mm + " 0 0 -" + mm + " 0 0 cm"));
+      assert.equal(cut.match(/ m\n/g).length, name === "center" ? 2 : 1);
+      const points = [...cut.matchAll(/^([-\d.]+) ([-\d.]+) [ml]$/gm)].map(
+        ([, x, y]) => [+x, +y],
+      );
+      const dimensions =
+        count === 1 ? [110, 140] : [count === 2 ? 190 : 300, 105];
+      dimensions.forEach((value, axis) => {
+        const coords = points.map((point) => point[axis]);
+        assert(
+          Math.abs(Math.max(...coords) - Math.min(...coords) - value) < 0.01,
+        );
+      });
+      if (first && count === 2)
+        assert.deepEqual(
+          points,
+          first.map(([x, y]) => [-x, y]),
+        );
+      first = points;
+    }
+  }
+  await check("center", 1);
+  const button = (name) => p.getByRole("button", { name, exact: true }).click();
+  await button("Connected");
+  await check("bridge", 1);
+  await button("Pair");
+  await preset.click();
+  await check("pair", 2);
+  await p.getByLabel("Length number", { exact: true }).fill("300");
+  await p.keyboard.press("Enter");
+  await check("tiles", 4);
+  await p.click("#language");
+  await p.getByText("Ζεύγος", { exact: true }).waitFor();
+  await p.fill('[name="labelText"]', "Αθήνα 800");
+  await p.getByRole("button", { name: "Εφαρμογή", exact: true }).click();
+  assert.equal(await p.getByLabel("Γραμματοσειρά").inputValue(), "DejaVu Sans");
+  await check("tiles", 4);
+  await p.click("#save");
+  await p.reload();
+  await p.getByText("Ζεύγος", { exact: true }).waitFor();
+  assert.equal(await p.inputValue('[name="labelText"]'), "Αθήνα 800");
+  await p.click("#export");
+  const [stl] = await Promise.all([
+    p.waitForEvent("download"),
+    p.click("#confirm"),
+  ]);
+  assert.match(stl.suggestedFilename(), /\.stl$/);
+  for (const width of [320, 375, 430, 550, 761, 1200]) {
+    await p.setViewportSize({ width, height: 800 });
+    const box = await p.locator("#export").boundingBox();
+
+    assert(box.x + box.width <= width, String(width));
+  }
+} finally {
+  await browser.close();
+}

@@ -1,3 +1,4 @@
+import { t, language, switchLanguage } from "./locale";
 import { patterns, patternSettings } from "./finishes";
 import { Analytics } from "@vercel/analytics/react";
 import { adventure, firstAdventure } from "./adventure";
@@ -23,6 +24,7 @@ const palette = {
 import React, { useEffect, useRef, useState, useReducer } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Printer,
   Save,
   Download,
   Box,
@@ -52,7 +54,7 @@ const origin = { x: 0, y: 0, rotation: 0 };
 const initial = {
   name: "Untitled design",
   text: "",
-  font: "Inter",
+  font: language === "el" ? "DejaVu Sans" : "Inter",
   textMode: "Raised",
   logoMode: "Raised",
   textAmount: 0.6,
@@ -139,7 +141,7 @@ function Field({ prefix = "", label, value, min, max, step = 1, change }) {
   const props = { min, max, step };
   return (
     <div className="row">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <input
         {...props}
         type="range"
@@ -194,13 +196,13 @@ function Modal({ title, action, children, close, apply }) {
       >
         <div className="line">
           <h2>{title}</h2>
-          <button type="button" onClick={close} aria-label="Close">
+          <button type="button" onClick={close} aria-label={t("Close")}>
             <X />
           </button>
         </div>
         <div id="fields">{children}</div>
         <button id="confirm" className="primary">
-          {action}
+          {t(action)}
         </button>
       </form>
     </dialog>
@@ -221,7 +223,7 @@ function Relief({ kind, s, change }) {
             className={s[mode] === v ? "active" : ""}
             onClick={() => change({ [mode]: v })}
           >
-            {v}
+            {t(v)}
           </button>
         ))}
       </div>
@@ -234,7 +236,7 @@ function Relief({ kind, s, change }) {
         step={0.1}
         change={(v, done) => change({ [amount]: v }, done)}
       />
-      <small>Millimeters from the pad face</small>
+      <small>{t("Millimeters from the pad face")}</small>
     </div>
   );
 }
@@ -263,7 +265,7 @@ function SectionControls({ s, change }) {
   if (active) controls.push(["gap", "Gap above", 1, 30]);
   return (
     <details className="sections">
-      <summary>Individual sections</summary>
+      <summary>{t("Individual sections")}</summary>
       <div className="locations">
         {rows.map((row, i) => (
           <button
@@ -272,7 +274,7 @@ function SectionControls({ s, change }) {
             aria-pressed={i === active}
             onClick={() => setActive(i)}
           >
-            Part {i + 1}
+            {t("Part")} {i + 1}
           </button>
         ))}
       </div>
@@ -289,8 +291,9 @@ function SectionControls({ s, change }) {
         />
       ))}
       <p className="credit">
-        Parts run from top to bottom. Gap above is the smallest vertical
-        clearance in mm. Overall size updates automatically.
+        {t(
+          "Parts run from top to bottom. Gap above is the smallest vertical clearance in mm. Overall size updates automatically.",
+        )}
       </p>
       <div className="line">
         <b>
@@ -307,7 +310,7 @@ function SectionControls({ s, change }) {
             })
           }
         >
-          Reset parts
+          {t("Reset parts")}
         </button>
       </div>
     </details>
@@ -315,6 +318,7 @@ function SectionControls({ s, change }) {
 }
 
 function App() {
+  const [lang, setLang] = useState(language);
   const [history, dispatch] = useReducer(historyReducer, null, restore),
     s = history.now;
 
@@ -373,9 +377,9 @@ function App() {
     switchView(spec ? "Tank" : "Pad");
   }, [spec]);
   async function addScan({ file, title }) {
-    if (!title.trim()) return notice("Enter a scan name.");
+    if (!title.trim()) return notice(t("Enter a scan name."));
     if (scans.some((m) => m.name === title.trim() + " · tank scan"))
-      return notice("Choose a different name for this scan.");
+      return notice(t("Choose a different name for this scan."));
     try {
       const scan = await registerScan(file, title);
       const next = [scan, ...scans];
@@ -388,12 +392,15 @@ function App() {
   }
   const save = () => {
     localStorage.setItem("padforge", JSON.stringify(s));
-    notice("Design saved in this browser");
+    notice(t("Design saved in this browser"));
   };
-  async function download() {
+  async function download(pdf = false) {
     setBusy(true);
     try {
-      const blob = await exportPad(preview.current.current()),
+      const footprint = pdf && preview.current.footprint();
+      const blob = pdf
+          ? await (await import("./fitPdf")).fitPdf(s, footprint)
+          : await exportPad(preview.current.current()),
         a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download =
@@ -401,13 +408,12 @@ function App() {
         "-" +
         s.placement +
         (segmented ? (s.connected ? "-connected" : "-separate") : "") +
-        (curved ? "-curved" : "-flat") +
-        ".stl";
+        (pdf ? "-A4-1to1.pdf" : curved ? "-curved.stl" : "-flat.stl");
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     } catch (e) {
       console.error(e);
-      notice("STL export failed. Please retry.");
+      notice((pdf ? "PDF" : "STL") + " export failed. Please retry.");
     } finally {
       setBusy(false);
     }
@@ -477,10 +483,17 @@ function App() {
           TankPadCreator
         </strong>
         <button id="titleBtn" onClick={() => open("name")}>
-          {s.name}
+          {s.name === initial.name ? t(s.name) : s.name}
           <Pencil />
         </button>
         <div className="space" />
+        <button
+          id="language"
+          title={lang === "en" ? "Ελληνικά" : "English"}
+          onClick={() => setLang(switchLanguage())}
+        >
+          {lang === "en" ? "EL" : "EN"}
+        </button>
         <a
           className="github-link"
           href="https://github.com/AnastasiosF/TankPadCreator"
@@ -499,9 +512,23 @@ function App() {
             <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
           </svg>
         </a>
-        <button id="save" onClick={save} aria-label="Save" title="Save">
+        <button
+          id="fitPdf"
+          disabled={busy || !!status || !!(spec && !thumb)}
+          onClick={() => open("pdf")}
+          title={t("Print a 1:1 A4 fit template")}
+          aria-label={t("Export A4 PDF")}
+        >
+          <Printer /> PDF
+        </button>
+        <button
+          id="save"
+          onClick={save}
+          aria-label={t("Save")}
+          title={t("Save")}
+        >
           <Save />
-          Save
+          {t("Save")}
         </button>
         <button
           className="primary"
@@ -510,7 +537,7 @@ function App() {
           onClick={() => open("export")}
         >
           <Download />
-          Export STL
+          {t("Export STL")}
         </button>
       </header>
       <main>
@@ -529,27 +556,27 @@ function App() {
                 onClick={() => switchView(v)}
               >
                 <Icon />
-                {v}
+                {t(v)}
               </button>
             ))}
           </div>
           <div className="float history">
             <button
-              title="Undo"
+              title={t("Undo")}
               disabled={!history.past.length}
               onClick={() => dispatch({ type: "undo" })}
             >
               <Undo2 />
             </button>
             <button
-              title="Redo"
+              title={t("Redo")}
               disabled={!history.future.length}
               onClick={() => dispatch({ type: "redo" })}
             >
               <Redo2 />
             </button>
             <button
-              title="Reset design"
+              title={t("Reset design")}
               onClick={() => {
                 change({ ...initial, name: s.name, scanId: s.scanId });
                 switchView(spec ? "Tank" : "Pad");
@@ -561,35 +588,38 @@ function App() {
           {(s.text || s.logo) && (
             <button className="float editArt" onClick={() => open("art")}>
               <Pencil />
-              Edit artwork
+              {t("Edit artwork")}
             </button>
           )}
-          {status && <div className="loading">{status}</div>}
+          {status && <div className="loading">{t(status)}</div>}
           <div className="float zoom">
             <button
-              title="Zoom out"
+              title={t("Zoom out")}
               onClick={() => preview.current.zoomBy(-0.1)}
             >
               <Minus />
             </button>
             <span>{Math.round(zoom * 100)}%</span>
-            <button title="Zoom in" onClick={() => preview.current.zoomBy(0.1)}>
+            <button
+              title={t("Zoom in")}
+              onClick={() => preview.current.zoomBy(0.1)}
+            >
               <Plus />
             </button>
-            <button title="Fit to view" onClick={() => switchView(view)}>
+            <button title={t("Fit to view")} onClick={() => switchView(view)}>
               <Scan />
             </button>
           </div>
           <div id="hint">
             <Mouse />
             {view === "Tank"
-              ? "Drag pad to move · Drag tank to orbit"
-              : "Drag to orbit"}{" "}
-            · Scroll to zoom
+              ? t("Drag pad to move · Drag tank to orbit")
+              : t("Drag to orbit")}{" "}
+            {t("· Scroll to zoom")}
           </div>
           <button
             className="float expand"
-            title="Toggle full preview"
+            title={t("Toggle full preview")}
             onClick={() => expand(!wide)}
           >
             <Maximize2 />
@@ -599,7 +629,7 @@ function App() {
           <article>
             {
               <>
-                <h2>Pad location</h2>
+                <h2>{t("Pad location")}</h2>
                 <div className="locations">
                   {["Center", "Left", "Right", "Pair"].map((location) => (
                     <button
@@ -637,13 +667,13 @@ function App() {
                         });
                       }}
                     >
-                      {location}
+                      {t(location)}
                     </button>
                   ))}
                 </div>
               </>
             }
-            <h2>{side ? "Side grip shape" : "Pad shape"}</h2>
+            <h2>{t(side ? "Side grip shape" : "Pad shape")}</h2>
             <div id="shapes">
               {["Sport", "Touring", "Classic", "Shield", "Rally", "Arrow"].map(
                 (name, i) => (
@@ -678,16 +708,17 @@ function App() {
                         ))}
                       </svg>
                     )}
-                    {name}
+                    {t(name)}
                   </button>
                 ),
               )}
             </div>
             <div className="adv">
-              <h2>Adventure series</h2>
+              <h2>{t("Adventure series")}</h2>
               <p>
-                Inspired by commercial pads. Check dimensions and curvature for
-                your tank.
+                {t(
+                  "Inspired by commercial pads. Check dimensions and curvature for your tank.",
+                )}
               </p>
               {adventure.map(
                 (
@@ -722,11 +753,11 @@ function App() {
                         ))}
                       </svg>
                       <span>
-                        {name}
+                        {t(name)}
                         <small>
                           {reference}
                           {estimates &&
-                            ` · ${estimates[padType].width} × ${estimates[padType].length} mm est.`}
+                            ` · ${estimates[padType].width} × ${estimates[padType].length} mm ${t("est.")}`}
                         </small>
                       </span>
                       {s.shape === shape && <span aria-hidden="true">✓</span>}
@@ -736,16 +767,16 @@ function App() {
               )}
               {side && s.shape === firstAdventure && (
                 <p>
-                  Upper and lower grips · {s.placement === "Pair" ? 4 : 2}{" "}
-                  pieces per STL
+                  {t("Upper and lower grips ·")}{" "}
+                  {s.placement === "Pair" ? 4 : 2} {t("pieces per STL")}
                 </p>
               )}
             </div>
             {estimates && (
               <div className="credit">
-                Size reference ·{" "}
+                {t("Size reference ·")}{" "}
                 {adventure[s.shape - firstAdventure].sizing[side ? 1 : 0]}.{" "}
-                Estimated fit only. Check your tank before printing.
+                {t("Estimated fit only. Check your tank before printing.")}
                 <div className="locations">
                   <button
                     onClick={() =>
@@ -754,7 +785,7 @@ function App() {
                         .scrollIntoView({ block: "start" })
                     }
                   >
-                    Edit dimensions
+                    {t("Edit dimensions")}
                   </button>
                   <button
                     onClick={() =>
@@ -765,7 +796,7 @@ function App() {
                       })
                     }
                   >
-                    Reset estimates
+                    {t("Reset estimates")}
                   </button>
                 </div>
               </div>
@@ -780,7 +811,7 @@ function App() {
                       className={s.connected === !!i ? "active" : ""}
                       onClick={() => change({ connected: !!i })}
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   ))}
                 </div>
@@ -800,23 +831,26 @@ function App() {
                 )}
                 <p className="credit">
                   {s.connected
-                    ? "Bridge dimensions in mm. Thickness is limited to 60% of the pad thickness."
-                    : panels(s.shape).length + " separate pieces in one STL."}
+                    ? t(
+                        "Bridge dimensions in mm. Thickness is limited to 60% of the pad thickness.",
+                      )
+                    : panels(s.shape).length +
+                      t(" separate pieces in one STL.")}
                 </p>
                 <SectionControls key={s.shape} s={s} change={change} />
               </div>
             ) : (
               !side && (
                 <p className="credit">
-                  This design is already one continuous piece.
+                  {t("This design is already one continuous piece.")}
                 </p>
               )
             )}
           </article>
           <article>
-            <h2>Custom logo</h2>
+            <h2>{t("Custom logo")}</h2>
             <label className="upload">
-              {s.logo ? "Replace logo" : "Upload logo"}
+              {t(s.logo ? "Replace logo" : "Upload logo")}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/svg+xml,image/webp"
@@ -840,7 +874,7 @@ function App() {
                   {s.logo.name}
                 </span>
                 <button
-                  aria-label="Remove logo"
+                  aria-label={t("Remove logo")}
                   onClick={() => change({ logo: null, logoPose: null })}
                 >
                   <X />
@@ -848,30 +882,33 @@ function App() {
               </div>
             )}
             <p className="credit">
-              PNG, SVG, WebP or JPG · 5 MB max. Use a transparent background or
-              dark artwork on white.
+              {t(
+                "PNG, SVG, WebP or JPG · 5 MB max. Use a transparent background or dark artwork on white.",
+              )}
             </p>
             {s.logo && <Relief kind="logo" s={s} change={change} />}
           </article>
           <article>
-            <h2>Text</h2>
+            <h2>{t("Text")}</h2>
             <label>
-              Font
+              {t("Font")}
               <select
-                aria-label="Font"
+                aria-label={t("Font")}
                 value={s.font}
                 style={{ fontFamily: "Pad " + s.font }}
                 onChange={(e) => {
                   if (!supported(s.text, e.target.value))
                     return notice(
-                      "Choose a font that supports all letters in your text.",
+                      t(
+                        "Choose a font that supports all letters in your text.",
+                      ),
                     );
                   change({ font: e.target.value });
                 }}
               >
                 {fontNames.map((name) => (
                   <option key={name} style={{ fontFamily: "Pad " + name }}>
-                    {name}
+                    {t(name)}
                   </option>
                 ))}
               </select>
@@ -882,26 +919,31 @@ function App() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = e.currentTarget.elements.labelText.value.trim();
+                if (
+                  /\p{Script=Greek}/u.test(text) &&
+                  supported(text, "DejaVu Sans")
+                )
+                  return change({ text, font: "DejaVu Sans", textPose: null });
                 if (!supported(text, s.font))
                   return notice(
-                    "This font does not include one of these characters.",
+                    t("This font does not include one of these characters."),
                   );
                 change({ text, textPose: null });
               }}
             >
               <input
-                aria-label="Pad text"
+                aria-label={t("Pad text")}
                 style={{ fontFamily: "Pad " + s.font }}
                 name="labelText"
                 maxLength={14}
-                placeholder="Your name or number"
+                placeholder={t("Your name or number")}
                 defaultValue={s.text}
               />
-              <button>Apply</button>
+              <button>{t("Apply")}</button>
               {s.text && (
                 <button
                   type="button"
-                  aria-label="Remove text"
+                  aria-label={t("Remove text")}
                   onClick={() => change({ text: "" })}
                 >
                   <X />
@@ -915,17 +957,18 @@ function App() {
                 style={{ marginTop: 10 }}
                 onClick={() => open("art")}
               >
-                Move, resize & rotate
+                {t("Move, resize & rotate")}
               </button>
             )}
             <p className="credit">
-              Up to 14 characters. Engraving cuts through any overlapping raised
-              artwork.
+              {t(
+                "Up to 14 characters. Engraving cuts through any overlapping raised artwork.",
+              )}
             </p>
           </article>
           <article>
             <h2 id="dimensions">
-              Dimensions <small>mm</small>
+              {t("Dimensions")} <small>mm</small>
             </h2>
             {[
               [
@@ -944,18 +987,18 @@ function App() {
             ].map(field)}
           </article>
           <article>
-            <h2>Tank surface</h2>
+            <h2>{t("Tank surface")}</h2>
             {scans.length > 0 && (
               <label>
-                Surface source
+                {t("Surface source")}
                 <select
-                  aria-label="Surface source"
+                  aria-label={t("Surface source")}
                   value={s.scanId || ""}
                   onChange={(e) =>
                     change({ ...origin, scanId: e.target.value || null })
                   }
                 >
-                  <option value="">Manual curvature</option>
+                  <option value="">{t("Manual curvature")}</option>
                   {scans.map((scan) => (
                     <option key={scan.id} value={scan.id}>
                       {scan.name}
@@ -966,31 +1009,34 @@ function App() {
             )}
             {thumb && <img width="100" alt="Imported tank" src={thumb} />}
             <button className="import" onClick={() => open("scan")}>
-              Import a tank STL
+              {t("Import a tank STL")}
             </button>
           </article>
           {!spec && (
             <article>
               <h2>
-                Tank curvature <small>mm</small>
+                {t("Tank curvature")} <small>mm</small>
               </h2>
               <p className="credit">
-                Measure the drop from the center tangent to each edge at the
-                chosen dimensions. Enter 0 for a flat axis.
+                {t(
+                  "Measure the drop from the center tangent to each edge at the chosen dimensions. Enter 0 for a flat axis.",
+                )}
               </p>
               {[
                 ["dropX", "Horizontal", -25, 35, 0.5],
                 ["dropY", "Vertical", -25, 35, 0.5],
               ].map(field)}
               <p className="credit">
-                Symmetric approximation. Import a tank scan for a surface match.
+                {t(
+                  "Symmetric approximation. Import a tank scan for a surface match.",
+                )}
               </p>
             </article>
           )}
           {spec && (
             <article>
               <div className="line">
-                <h2>Tank placement</h2>
+                <h2>{t("Tank placement")}</h2>
                 <button
                   className="center"
                   onClick={() => {
@@ -998,7 +1044,7 @@ function App() {
                     switchView("Tank");
                   }}
                 >
-                  Center pad
+                  {t("Center pad")}
                 </button>
               </div>
               {[
@@ -1007,28 +1053,30 @@ function App() {
                 ["rotation", "Angle °", -30, 30],
               ].map(field)}
               <div className="credit">
-                Offsets in mm · Preview fit is approximate.
+                {t("Offsets in mm · Preview fit is approximate.")}
               </div>
             </article>
           )}
           <article>
-            <h2>Surface texture & appearance</h2>
+            <h2>{t("Surface texture & appearance")}</h2>
             <label>
-              Surface finish
+              {t("Surface finish")}
               <select
                 value={s.finish}
                 onChange={(e) => change({ finish: e.target.value })}
               >
                 {Object.keys(patterns).map((name) => (
-                  <option key={name}>{name}</option>
+                  <option key={name} value={name}>
+                    {t(name)}
+                  </option>
                 ))}
-                <option>Matte</option>
+                <option value="Matte">{t("Matte")}</option>
               </select>
             </label>
             {densityOptions && (
               <>
                 <label>
-                  Pattern density
+                  {t("Pattern density")}
                   <select
                     value={
                       densityOptions.find(
@@ -1040,10 +1088,15 @@ function App() {
                     onChange={(e) => applyDensity(e.target.value)}
                   >
                     {densityOptions.map(([name]) => (
-                      <option key={name}>{name}</option>
+                      <option key={name} value={name}>
+                        {t(name)}
+                      </option>
                     ))}
-                    <option disabled={!s.customPatterns?.[s.finish]}>
-                      Custom
+                    <option
+                      value="Custom"
+                      disabled={!s.customPatterns?.[s.finish]}
+                    >
+                      {t("Custom")}
                     </option>
                   </select>
                 </label>
@@ -1067,19 +1120,21 @@ function App() {
                 ))}
                 {field(["textureHeight", "Texture height", 0, 1.5, 0.1])}
                 <p className="credit">
-                  All values in mm. Density presets apply to all finishes.
-                  Custom values are saved per finish. Large motifs may not fit
-                  narrow areas.
+                  {t(
+                    "All values in mm. Density presets apply to all finishes. Custom values are saved per finish. Large motifs may not fit narrow areas.",
+                  )}
                 </p>
               </>
             )}
             <p className="credit">
               {s.finish === "Matte" || !s.textureHeight
-                ? "Smooth face. No added texture."
-                : "Raised texture in mm above the pad face. Included in the STL. Set to 0 for a smooth face."}
+                ? t("Smooth face. No added texture.")
+                : t(
+                    "Raised texture in mm above the pad face. Included in the STL. Set to 0 for a smooth face.",
+                  )}
             </p>
             <div className="line">
-              Accent color
+              {t("Accent color")}
               <span id="colorName">
                 {Object.keys(palette).find((k) => palette[k] === s.color)}
               </span>
@@ -1104,110 +1159,157 @@ function App() {
           </article>
         </aside>
       </main>
+      {modal === "pdf" && (
+        <Modal
+          title={t("A4 fit template")}
+          action="Download PDF"
+          close={close}
+          apply={() => download(true)}
+        >
+          <b>
+            {t(s.placement)} · {+s.width.toFixed(2)} × {+s.length.toFixed(2)} mm
+            {side ? t(" per grip") : ""}
+          </b>
+          <p>
+            {t("Print on A4 at")} <b>{t("100% / Actual size")}</b>
+            {t(
+              ". Turn off Fit to page and check the 50 mm scale before cutting.",
+            )}
+          </p>
+          <p>
+            {s.placement === "Pair" &&
+              t("Left and right grips print on separate sheets. ")}
+            {t(
+              "Oversized outlines span sheets. Align the red crosses with 10 mm overlap.",
+            )}
+          </p>
+          <p>
+            {t(
+              "This shows the flat footprint before bending. It checks size and placement, not tank curvature or surface relief.",
+            )}
+          </p>
+        </Modal>
+      )}
       {modal === "scan" && (
         <Modal
           key="scan"
-          title="Import a tank scan"
+          title={t("Import a tank scan")}
           action="Use this tank"
           close={close}
           apply={addScan}
         >
           <label>
-            Scan name
+            {t("Scan name")}
             <input
               name="title"
-              placeholder="My tank scan"
+              placeholder={t("My tank scan")}
               required
               maxLength={70}
             />
           </label>
           <label>
-            Tank only · STL up to 50 MB
+            {t("Tank only · STL up to 50 MB")}
             <input name="file" type="file" accept=".stl" required />
           </label>
-          Use a full tank in millimeters, Z up and +Y toward the handlebars.
-          Your scan supplies the geometry and stays in this browser.
+          {t(
+            "Use a full tank in millimeters, Z up and +Y toward the handlebars. Your scan supplies the geometry and stays in this browser.",
+          )}
         </Modal>
       )}
       {modal === "name" && (
         <Modal
-          title="Rename design"
+          title={t("Rename design")}
           action="Rename"
           close={close}
           apply={(data) => change({ name: data.name.trim() || initial.name })}
         >
-          <input name="name" required maxLength={45} defaultValue={s.name} />
+          <input
+            name="name"
+            required
+            maxLength={45}
+            defaultValue={s.name === initial.name ? t(s.name) : s.name}
+          />
         </Modal>
       )}
       {modal === "export" && (
         <Modal
-          title="Export STL"
+          title={t("Export STL")}
           action="Download STL"
           close={close}
-          apply={download}
+          apply={() => download()}
         >
           <b>
-            {s.name} · {s.placement}
+            {s.name === initial.name ? t(s.name) : s.name} · {t(s.placement)}
           </b>
           <p>
             {+s.width.toFixed(2)} × {+s.length.toFixed(2)} × {s.thickness} mm{" "}
             {side
-              ? "(length × height × thickness)"
-              : "(width × length × thickness)"}
+              ? t("(length × height × thickness)")
+              : t("(width × length × thickness)")}
           </p>
           {segmented && (
             <p>
               {s.connected
-                ? "One connected pad · " +
+                ? t("One connected pad · ") +
                   s.bridgeWidth +
                   " × " +
                   s.bridgeThickness +
-                  " mm bridge"
-                : panels(s.shape).length + " separate pieces"}
+                  t(" mm bridge")
+                : panels(s.shape).length + t(" separate pieces")}
             </p>
           )}
           {curved ? (
             <>
-              <b>Curved STL</b>
+              <b>{t("Curved STL")}</b>
               <p>
                 {s.placement === "Pair"
-                  ? "Both side grips in one file. Separate them in the slicer or export Left and Right individually."
+                  ? t(
+                      "Both side grips in one file. Separate them in the slicer or export Left and Right individually.",
+                    )
                   : side
-                    ? s.placement + " grip."
-                    : "Center pad."}{" "}
+                    ? t(s.placement) + t(" grip.")
+                    : t("Center pad.")}{" "}
                 {spec
-                  ? "Each piece follows the imported tank at your chosen position and angle."
-                  : "The STL uses your manual edge drops."}{" "}
-                Dimensions above describe the pad before bending. Check slicer
-                orientation and supports.
+                  ? t(
+                      "Each piece follows the imported tank at your chosen position and angle.",
+                    )
+                  : t("The STL uses your manual edge drops.")}{" "}
+                {t(
+                  "Dimensions above describe the pad before bending. Check slicer orientation and supports.",
+                )}
               </p>
             </>
           ) : (
-            <b>Flat STL · {s.placement} · No curvature entered.</b>
+            <b>
+              {t("Flat STL ·")} {t(s.placement)} {t("· No curvature entered.")}
+            </b>
           )}
           {s.text && (
             <p>
-              Text · {s.font} · {s.textMode} {s.textAmount} mm
+              {t("Text ·")} {s.font} · {t(s.textMode)} {s.textAmount} mm
             </p>
           )}
           {s.logo && (
             <p>
-              Logo · {s.logoMode} {s.logoAmount} mm
+              {t("Logo ·")} {t(s.logoMode)} {s.logoAmount} mm
             </p>
           )}
           <p>
             {s.finish !== "Matte" && s.textureHeight > 0 && (
               <>
-                {s.finish} · {settings.size} mm size · {settings.spacing} mm
-                spacing · Raised texture {s.textureHeight} mm above the
-                face.{" "}
+                {t(s.finish)} · {settings.size} {t("mm size ·")}{" "}
+                {settings.spacing} {t("mm spacing · Raised texture")}{" "}
+                {s.textureHeight} {t("mm above the face.")}{" "}
               </>
             )}
-            Raised details may increase overall thickness. Colors are preview
-            only.
+            {t(
+              "Raised details may increase overall thickness. Colors are preview only.",
+            )}
           </p>
           <p>
-            Check a test print on your actual tank before final fabrication.
+            {t(
+              "Check a test print on your actual tank before final fabrication.",
+            )}
           </p>
         </Modal>
       )}
@@ -1219,7 +1321,7 @@ function App() {
           apply={change}
         />
       )}
-      {toast && <div id="toast">{toast}</div>}
+      {toast && <div id="toast">{t(toast)}</div>}
     </>
   );
 }

@@ -17,6 +17,10 @@ Choose from 11 designs, adjust individual sections, and add raised or engraved a
 > [!IMPORTANT]
 > The templates are original designs. Motorcycle names identify styling references only. Measure your tank and check a test print before making the final pad.
 
+Use **EL** or **EN** in the header to switch languages without losing edits. The browser remembers your choice. Entering Greek lettering automatically selects DejaVu Sans for the 3D design and STL.
+
+Επιλέξτε **EL** για ελληνικά. Για έλεγχο εφαρμογής, πατήστε **PDF → Λήψη PDF** και εκτυπώστε σε A4 στο **100%**. Μετρήστε την κλίμακα των 50 mm πριν κόψετε.
+
 ## First design
 
 1. **Name the design.** Click the pencil next to **Untitled design**. The name becomes part of the downloaded filename.
@@ -24,7 +28,8 @@ Choose from 11 designs, adjust individual sections, and add raised or engraved a
 3. **Choose a shape.** To reproduce the first screenshot, select **Ridgeline**, then **Connected**. Pick the shape and location before fine-tuning parts. Changing either resets individual section adjustments.
 4. **Set dimensions.** Scroll to **Dimensions** and enter measurements in millimeters using the sliders or number fields. Center pads use width and length. Side grips use length and height. Thickness ranges from 2 to 8 mm.
 5. **Check the surface.** Leave both curvature values at zero for a flat print, or follow [Tank fit](#tank-fit) for a curved pad.
-6. **Save and export.** Click **Save** to keep the current design in this browser. Click **Export STL**, review the summary, then choose **Download STL**.
+6. **Check the fit.** Choose **PDF → Download PDF** and print on A4 at **100% / Actual size** with **Fit to page** off. Check the 50 mm ruler. Align red crosses on oversized templates with 10 mm of overlap, then cut along the black outline. **Pair** gives you mirrored grips on separate pages. The template shows the flat footprint before bending, so use it to check coverage and placement only.
+7. **Save and export.** Click **Save** to keep the current design in this browser. Click **Export STL**, review the summary, then choose **Download STL**.
 
 **Navigate the preview** — Drag to orbit and scroll to zoom. Switch between **Pad** and **Top**, use the zoom buttons or **Fit to view**, and expand the preview for a closer look. Use **Undo**, **Redo**, or **Reset design** to revise your work.
 

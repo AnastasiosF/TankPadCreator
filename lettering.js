@@ -6,7 +6,9 @@ import barlow from "@fontsource/barlow-condensed/files/barlow-condensed-latin-80
 import orbitron from "@fontsource/orbitron/files/orbitron-latin-700-normal.woff?url";
 import slab from "@fontsource/roboto-slab/files/roboto-slab-latin-700-normal.woff?url";
 import mono from "@fontsource/space-mono/files/space-mono-latin-700-normal.woff?url";
+import dejavu from "dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf?url";
 const urls = {
+  "DejaVu Sans": dejavu,
   Inter: fontURL,
   "Barlow Condensed": barlow,
   Orbitron: orbitron,

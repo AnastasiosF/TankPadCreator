@@ -505,6 +505,8 @@ export function printableMesh(group) {
       else body.push(part);
     }
     const base = keep(Manifold.union(body));
+    // Base contact outline includes bridges and gaps, before tank projection.
+    group.userData.footprint = keep(base.slice(0.001)).toPolygons();
     const faceZ = s.text || s.logo ? s.thickness : (s.thickness * 4.6) / 5;
     // Slice after sizing each section. Keep a physical rim around the
     // printable face, including along panel gaps and rounded corners.

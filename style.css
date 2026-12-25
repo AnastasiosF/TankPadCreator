@@ -723,3 +723,25 @@ header #export, header #save {
 .credit .locations {
   margin-top: 10px;
 }
+@media (max-width: 550px) {
+  header #save, header #fitPdf {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 365px) {
+  header #export svg, header strong img {display: none;}
+  header button {padding-inline: 5px !important;}
+  header {gap: 2px;}
+}
+header #language { padding-inline: 7px; font-size: 13px; }
+:lang(el) button {overflow-wrap: anywhere;}
+@media (max-width: 900px) {
+  header #save, header #fitPdf {font-size:0;gap:0;}
+  header #export {font-size:0;gap:0;}
+  header #export svg {display:block;}
+}
+@media (max-width: 420px) {
+  header strong {font-size:0;}
+  header strong img {display:block;width:24px;}
+}
