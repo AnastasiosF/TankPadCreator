@@ -432,7 +432,7 @@ function App() {
               d="M12 2H37L33 9H9ZM8 12H29L25 19H5ZM4 22H14L10 30H0Z"
             />
           </svg>
-          PADFORGE
+          TankPadCreator
         </strong>
         <button id="titleBtn" onClick={() => open("name")}>
           {s.name}

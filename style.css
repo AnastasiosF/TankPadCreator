@@ -673,3 +673,15 @@ dialog input[type="file"] {
 .adv span + span {
   margin-left: auto;
 }
+@media (max-width: 430px) {
+  header strong {
+    font-size: clamp(16px, 5vw, 21px);
+  }
+  header strong svg {
+    display: none;
+  }
+  header {
+    gap: 4px;
+    padding: 0 6px;
+  }
+}
