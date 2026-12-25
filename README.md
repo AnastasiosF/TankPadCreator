@@ -1,8 +1,36 @@
-# <img src="public/logo.svg" width="37" alt=""> TankPadCreator
+<p align="center">
+  <img src="public/logo.svg" width="64" alt="">
+</p>
+<h1 align="center">TankPadCreator</h1>
+<p align="center">Design motorcycle tank pads and knee grips in 3D, then export printable STL files.</p>
+<p align="center">
+  <a href="https://tankpadcreator.vercel.app/"><strong>Open the designer</strong></a> ·
+  <a href="#first-design">First design</a> ·
+  <a href="#tank-fit">Tank fit</a> ·
+  <a href="#local-development">Local development</a>
+</p>
 
-React and Vite tank pad designer with local STL export. Run `npm ci` and `npm run dev`. Use `npm run build` for production. For browser tests install Chromium with `npx playwright install chromium`, start the dev server and run `npm test`.
+![TankPadCreator showing a connected Ridgeline center pad and the shape library](docs/screenshots/designer.png)
 
-The Adventure series contains original shapes inspired by commercial products. Model names indicate styling references only. Verify dimensions and curvature using measurements or a registered tank scan before printing. Adding text or a logo replaces the default decorative tread.
+Choose from 11 designs, adjust individual sections, and add raised or engraved artwork. Work flat, enter measured curvature, or position your design on a tank scan. The editor processes your files and generates the STL in your browser.
+
+> [!IMPORTANT]
+> The templates are original designs. Motorcycle names identify styling references only. Measure your tank and check a test print before making the final pad.
+
+## First design
+
+1. **Name the design.** Click the pencil next to **Untitled design**. The name becomes part of the downloaded filename.
+2. **Choose a location.** Select **Center** for a tank protector, **Left** or **Right** for a single knee grip, or **Pair** for both sides in one STL.
+3. **Choose a shape.** To reproduce the first screenshot, select **Ridgeline**, then **Connected**. Pick the shape and location before fine-tuning parts. Changing either resets individual section adjustments.
+4. **Set dimensions.** Scroll to **Dimensions** and enter measurements in millimeters using the sliders or number fields. Center pads use width and length. Side grips use length and height. Thickness ranges from 2 to 8 mm.
+5. **Check the surface.** Leave both curvature values at zero for a flat print, or follow [Tank fit](#tank-fit) for a curved pad.
+6. **Save and export.** Click **Save** to keep the current design in this browser. Click **Export STL**, review the summary, then choose **Download STL**.
+
+**Navigate the preview** — Drag to orbit and scroll to zoom. Switch between **Pad** and **Top**, use the zoom buttons or **Fit to view**, and expand the preview for a closer look. Use **Undo**, **Redo**, or **Reset design** to revise your work.
+
+## Shapes and sections
+
+The standard library includes **Sport**, **Touring**, **Classic**, **Shield**, **Rally**, and **Arrow**. The five Adventure designs each include a center profile and matching side grips.
 
 | Template | Commercial reference |
 | --- | --- |
@@ -12,6 +40,89 @@ The Adventure series contains original shapes inspired by commercial products. M
 | Vector | [KTM 890 Adventure grips](https://endurrad.com/en/products/adesivi-serbatoio-per-ktm-890-adventure-2021-2022-71846) |
 | Delta | [CFMOTO 450MT knee grips](https://cfmotobenelux.com/en/product/450mt-tankpad/) |
 
-## Deployment
+### Center pads
 
-Vercel builds pushes to `main` and publishes successful builds to [TankPadCreator](https://tankpadcreator.vercel.app).
+| Control | What it changes |
+| --- | --- |
+| **Separate** | Keeps the sections as individual pieces in one STL. |
+| **Connected** | Joins the sections with a bridge. Set its width from 8 to 32 mm and its thickness from 0.5 mm up to 60% of the pad thickness. |
+| **Individual sections** | Select a part from top to bottom. Adjust its width and length, then use **Gap above** to set the clearance from the previous part. |
+| **Reset parts** | Restores the template’s section proportions and gaps. |
+
+Single-piece designs such as Shield and Dune already have a continuous center pad.
+
+![Connected Ridgeline with bridge dimensions and Part 2 controls expanded](docs/screenshots/sections.png)
+
+### Side grips
+
+Choose **Pair** to preview both grips together. For separate files, export **Left** and **Right** individually. Ridgeline splits each side into upper and lower grips, so a pair contains four pieces.
+
+![Two Dune side grips with raised ribs and blue accents](docs/screenshots/pair.png)
+
+## Artwork and appearance
+
+1. Under **Text**, choose Inter, Barlow Condensed, Orbitron, Roboto Slab, or Space Mono. Enter up to 14 characters and click **Apply**.
+2. Under **Custom logo**, upload a PNG, SVG, WebP, or JPEG up to 5 MB. A simple silhouette on a transparent background or dark artwork on white traces best.
+3. Open **Edit artwork**. Select **Logo** or **Text**, drag to move, and use the corner handles to resize and rotate. For precise adjustments, use **Size** and **Angle**. Faded portions outside the pad are trimmed. Click **Apply artwork**.
+4. Choose **Raised** or **Engraved** independently for each element. Set the height or depth from 0.1 to 1.5 mm in 0.1 mm increments. Engraving cuts through overlapping raised artwork.
+
+| Position the logo and text | Review the printable dimensions |
+| :---: | :---: |
+| ![Position artwork dialog with the logo selected beside ADV 700](docs/screenshots/artwork.png) | ![Export summary for the Dune pair with two raised elements](docs/screenshots/export.png) |
+
+**What prints?** The STL includes the pad shape, bridges, curvature, and raised or engraved geometry. Adding artwork replaces the default decorative tread. Remove both text and logo to restore it. Accent colors and the **Carbon fiber**, **Matte**, and **Rubber grain** finishes affect only the preview.
+
+## Tank fit
+
+### Manual curvature
+
+Under **Tank surface**, select **Manual curvature**. Measure how far the tank surface drops away from a straightedge tangent to the center of the intended pad area. Enter the **Horizontal** and **Vertical** drops in millimeters at the corresponding edges. This produces a symmetric approximation. Leave both at zero for a flat STL.
+
+### Fit to a scan
+
+1. Prepare a full tank-only STL up to 50 MB. Use millimeters, with **Z up** and **+Y toward the handlebars**.
+2. Choose **Import a tank STL**, name the scan, and select the file. Reuse an imported scan from **Surface source**.
+3. In **Tank** view, drag the pad to position it or drag the tank to orbit. Fine-tune **Across** and **Along** for a center pad or **Forward** and **Up** for a side grip. Adjust **Angle** to rotate. **Center pad** resets placement.
+4. Inspect the edges in the preview. The export follows the imported surface at the selected placement. Fit depends on scan quality, scale, and alignment.
+
+### Before printing
+
+- The export summary lists dimensions **before bending**. Raised artwork adds to the listed thickness.
+- Open the STL in your slicer using millimeters. Check the piece count, orientation, supports, and relief detail. Split separate pieces in the slicer if needed.
+- **Save** stores the latest editable design in the current browser profile. Saving again replaces it. Imported scans also stay in that browser. Clearing site data can remove both. Keep your original scan and artwork files.
+
+## Local development
+
+Use Node.js 22.12 or newer, npm, and a WebGL-capable browser.
+
+```sh
+git clone https://github.com/AnastasiosF/TankPadCreator.git
+cd TankPadCreator
+npm ci
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173). No account or API keys are required for local editing.
+
+### Tests and production build
+
+Keep the development server running. In a second terminal at the project root, run
+
+```sh
+npx playwright install chromium
+npm test
+npm run build
+```
+
+The Playwright tests cover section adjustments, bridges, artwork transforms, scan placement, and STL exports. The Adventure tests check mesh closure and piece counts. Set `APP_URL` to test another server or `CHROME_PATH` to use an existing Chromium executable.
+
+Vite writes the production build to `dist/`. Run `npx vite preview` to inspect it locally. Vercel automatically builds pushes to `main` and publishes successful builds to [tankpadcreator.vercel.app](https://tankpadcreator.vercel.app/).
+
+### Project structure
+
+| Area | Files |
+| --- | --- |
+| React editor and controls | [main.jsx](main.jsx), [ArtworkEditor.jsx](ArtworkEditor.jsx), [style.css](style.css) |
+| Three.js preview and surface placement | [preview.js](preview.js), [surface.js](surface.js), [mounts.js](mounts.js), [scans.js](scans.js) |
+| Pad geometry, solid operations, and STL export | [model.js](model.js), [adventure.js](adventure.js) |
+| Logo tracing and font outlines | [artwork.js](artwork.js), [lettering.js](lettering.js) |
