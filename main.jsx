@@ -74,7 +74,7 @@ const initial = {
   sections: null,
   sectionBase: null,
   color: palette["Racing red"],
-  finish: "Carbon fiber",
+  finish: "Stripped steel",
   textureHeight: 0.5,
   patterns: {},
   ...origin,
@@ -84,6 +84,13 @@ function restore() {
   if (saved) {
     const scans = JSON.parse(localStorage.getItem("padforge-scans") || "[]");
     saved.scanId ??= scans.find((scan) => scan.name === saved.bike)?.id ?? null;
+    if (saved.finish === "Carbon fiber") saved.finish = "Stripped steel";
+    for (const settings of [saved.patterns, saved.customPatterns]) {
+      if (settings?.["Carbon fiber"]) {
+        settings["Stripped steel"] ??= settings["Carbon fiber"];
+        delete settings["Carbon fiber"];
+      }
+    }
     delete saved.bike;
     delete saved.year;
   }

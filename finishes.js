@@ -1,7 +1,7 @@
 import * as T from "three";
 
 export function padFinish(type) {
-  const carbon = type === "Carbon fiber";
+  const carbon = type === "Stripped steel";
   return new T.MeshStandardMaterial({
     color: carbon ? 0x393e45 : type === "Matte" ? 0x34363a : 0x505359,
     roughness: carbon ? 0.39 : type === "Matte" ? 0.94 : 0.75,
@@ -31,7 +31,7 @@ function inside(rings, x, y) {
 
 // Nominal motif width and clear spacing in millimeters.
 export const patterns = {
-  "Carbon fiber": [4, 0.8],
+  "Stripped steel": [4, 0.8],
   "Rubber grain": [2.8, 1.2],
   Honeycomb: [6, 0.6],
   Diamond: [5, 1],
@@ -106,7 +106,7 @@ export function texturePaths(s, rings) {
             ].map(([u, v]) => [x + r * u, y + r * v]),
           );
           break;
-        case "Carbon fiber": {
+        case "Stripped steel": {
           const sign = (i + j) & 1 ? -1 : 1;
           const scale = (size / 4) * Math.SQRT1_2;
           for (const d of [-0.8, 0.8]) {

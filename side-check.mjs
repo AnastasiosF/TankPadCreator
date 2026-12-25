@@ -81,7 +81,7 @@ try {
   assert(levels(dots).get("4.900") > 100 && !dots.equals(weave));
   await p.getByLabel("Surface finish").selectOption("Matte");
   assert(!levels(await save("smooth")).has("4.900"));
-  await p.getByLabel("Surface finish").selectOption("Carbon fiber");
+  await p.getByLabel("Surface finish").selectOption("Stripped steel");
   await setAmount("Texture height", "0.5");
   await click("logo Engraved");
   await setAmount("logo Depth", "0.8");

@@ -74,7 +74,7 @@ Choose **Pair** to preview both grips together. For separate files, export **Lef
 
 ### Printable surface textures
 
-In **Surface texture & appearance**, choose **Carbon fiber** for a raised weave, **Rubber grain** for grip dots, **Honeycomb** for open hexagons, **Diamond** for angular studs, or **Chevron** for V-shaped ribs.
+In **Surface texture & appearance**, choose **Stripped steel** for a raised weave, **Rubber grain** for grip dots, **Honeycomb** for open hexagons, **Diamond** for angular studs, or **Chevron** for V-shaped ribs.
 
 **Pattern density** offers Sparse, Standard, Dense, and Extra dense presets. Selecting a preset applies that density across finishes, with size and spacing in millimeters tailored to each pattern. Adjust either value for a custom pattern. Select **Custom** to recall the last manual values for that finish. Use **Save** to keep your settings across reloads. Smaller motifs and narrower gaps fit more elements on the pad and can increase export time and file size.
 
