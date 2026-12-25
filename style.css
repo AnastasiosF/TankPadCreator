@@ -685,3 +685,30 @@ dialog input[type="file"] {
     padding: 0 6px;
   }
 }
+.github-link {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: inherit;
+}
+.github-link:hover,
+.github-link:focus-visible {
+  background: #f4f5f6;
+}
+header #export, header #save {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .github-link {
+    flex-basis: 35px;
+    height: 35px;
+  }
+}
+@media (max-width: 430px) {
+  #save {
+    font-size: 0;
+    gap: 0;
+  }
+}
