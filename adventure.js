@@ -1,0 +1,273 @@
+// Append only. Saved projects use numeric shape IDs.
+export const firstAdventure = 6;
+const symmetric = (points) => [
+  ...points,
+  ...points
+    .slice()
+    .reverse()
+    .filter(([x]) => x)
+    .map(([x, y]) => [-x, y]),
+];
+export const adventure = [
+  {
+    name: "Ridgeline",
+    reference: "Honda Africa Twin",
+    color: "#eb3225",
+    radius: 7,
+    center: [
+      [
+        [0, 10],
+        [44, 0],
+        [60, 8],
+        [50, 41],
+        [22, 62],
+        [0, 62],
+      ],
+      [
+        [0, 72],
+        [24, 72],
+        [47, 55],
+        [39, 97],
+        [18, 116],
+        [0, 116],
+      ],
+      [
+        [0, 126],
+        [21, 126],
+        [37, 112],
+        [27, 168],
+        [12, 184],
+        [0, 184],
+      ],
+    ],
+    sides: [
+      [
+        [-80, -14],
+        [-36, -44],
+        [70, -38],
+        [80, -17],
+        [45, -6],
+        [-65, -6],
+      ],
+      [
+        [-60, 4],
+        [46, 4],
+        [65, 0],
+        [29, 40],
+        [-24, 44],
+      ],
+    ],
+  },
+  {
+    name: "Switchback",
+    reference: "Suzuki V-Strom 800DE",
+    color: "#ffca12",
+    radius: 10,
+    center: [
+      [
+        [0, 0],
+        [42, 0],
+        [60, 24],
+        [36, 65],
+        [32, 99],
+        [0, 118],
+      ],
+      [
+        [0, 130],
+        [33, 110],
+        [27, 161],
+        [0, 184],
+      ],
+    ],
+    sides: [
+      [
+        [-80, -18],
+        [-47, -44],
+        [20, -38],
+        [80, 11],
+        [61, 40],
+        [-30, 44],
+      ],
+    ],
+  },
+  {
+    name: "Dune",
+    reference: "Yamaha Ténéré 700",
+    color: "#2372ef",
+    radius: 23,
+    center: [
+      [
+        [0, 0],
+        [46, 4],
+        [60, 24],
+        [35, 68],
+        [28, 108],
+        [40, 149],
+        [26, 179],
+        [0, 184],
+      ],
+    ],
+    sides: [
+      [
+        [-80, -6],
+        [-62, -39],
+        [5, -44],
+        [80, -19],
+        [57, 26],
+        [-18, 44],
+        [-65, 32],
+      ],
+    ],
+  },
+  {
+    name: "Vector",
+    reference: "KTM 890 Adventure",
+    color: "#ff8217",
+    radius: 5,
+    center: [
+      [
+        [0, 0],
+        [60, 11],
+        [41, 48],
+        [0, 40],
+      ],
+      ...[0, 1, 2].map((i) => {
+        const y = 50 + 45 * i,
+          w = 41 - 6 * i;
+        return [
+          [0, y],
+          [w, y + 9],
+          [w - 11, y + 34],
+          [0, y + 40],
+        ];
+      }),
+    ],
+    sides: [
+      [
+        [-80, -40],
+        [-16, -44],
+        [80, -7],
+        [50, 37],
+        [-20, 44],
+        [-47, 9],
+      ],
+    ],
+  },
+  {
+    name: "Delta",
+    reference: "CFMOTO 450MT",
+    color: "#12bcb6",
+    radius: 16,
+    center: [
+      [
+        [0, 0],
+        [40, 6],
+        [60, 35],
+        [39, 64],
+        [0, 76],
+      ],
+      [
+        [0, 86],
+        [36, 75],
+        [41, 105],
+        [23, 129],
+        [0, 129],
+      ],
+      [
+        [0, 139],
+        [25, 139],
+        [30, 160],
+        [13, 184],
+        [0, 184],
+      ],
+    ],
+    sides: [
+      [
+        [-80, -20],
+        [-44, -43],
+        [45, -36],
+        [80, -8],
+        [47, 39],
+        [3, 44],
+        [-60, 17],
+      ],
+    ],
+  },
+].map((d) => ({ ...d, center: d.center.map(symmetric) }));
+
+// Raised tread in the same design coordinates as the inset faces.
+export function tread(id, side, cy, draw) {
+  const row = (y, w, drop, highlight) =>
+    draw(
+      [
+        [-w, y],
+        [0, y + drop],
+        [w, y],
+        [w - 3, y + 5],
+        [0, y + drop + 5],
+        [3 - w, y + 5],
+      ],
+      1,
+      highlight,
+    );
+  switch (id - firstAdventure) {
+    case 0:
+      for (const y of side ? [-29, -19, 10, 20] : [cy - 9, cy + 2])
+        row(y, side ? 28 : 17, 4, y === -29 || y === 10 || (!side && y < cy));
+      break;
+    case 1:
+      for (let i = -2; i <= 2; i++)
+        row(cy + i * (side || cy < 100 ? 10 : 6) - 4, side ? 36 : 16, 6, !i);
+      break;
+    case 2:
+      for (let i = -3; i <= 3; i++) {
+        const y = cy + i * (side ? 7 : 19),
+          w = side ? 34 : 17;
+        draw(
+          [
+            [-w, y - 2],
+            [w, y - 2],
+            [w, y + 2],
+            [-w, y + 2],
+          ],
+          2,
+          Math.abs(i) === 3,
+        );
+      }
+      break;
+    case 3:
+      for (let i = -2; i <= 2; i++) {
+        const x = i * (side ? 14 : 6),
+          h = side ? 17 : 7;
+        draw(
+          [
+            [x + 1, -h + cy],
+            [x + 5, -h + cy],
+            [x - 1, h + cy],
+            [x - 5, h + cy],
+          ],
+          1,
+          i >= 1,
+        );
+      }
+      break;
+    case 4:
+      for (let j = -1; j <= 1; j++)
+        for (let i = side ? -4 : -1; i <= (side ? 4 : 1); i++) {
+          const x = i * 11,
+            y = cy + j * 10;
+          draw(
+            [
+              [x - 4, y],
+              [x - 2, y - 3.5],
+              [x + 2, y - 3.5],
+              [x + 4, y],
+              [x + 2, y + 3.5],
+              [x - 2, y + 3.5],
+            ],
+            1,
+            !i,
+          );
+        }
+  }
+}

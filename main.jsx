@@ -1,0 +1,1048 @@
+import { adventure, firstAdventure } from "./adventure";
+import ArtworkEditor from "./ArtworkEditor";
+import { traceLogo } from "./artwork";
+import { supported, fontNames } from "./lettering";
+import { registerScan } from "./scans";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/barlow-condensed/latin-800-italic.css";
+const palette = {
+  "Racing red": "#eb3225",
+  Orange: "#ff8217",
+  Yellow: "#ffca12",
+  Green: "#43be5b",
+  Blue: "#2372ef",
+  Turquoise: "#12bcb6",
+  White: "#fafafa",
+  Black: "#26272a",
+};
+import React, { useEffect, useRef, useState, useReducer } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Save,
+  Download,
+  Box,
+  Undo2,
+  Redo2,
+  RotateCcw,
+  Minus,
+  Plus,
+  Scan,
+  Mouse,
+  Maximize2,
+  X,
+  Pencil,
+  Check,
+  Focus,
+} from "lucide-react";
+import {
+  sectionLayout,
+  adjustSections,
+  panels,
+  sideOutline,
+  exportPad,
+} from "./model";
+import { createPreview } from "./preview";
+const curveDefaults = { dropX: 0, dropY: 0 };
+const origin = { x: 0, y: 0, rotation: 0 };
+const initial = {
+  name: "Untitled design",
+  text: "",
+  font: "Inter",
+  textMode: "Raised",
+  logoMode: "Raised",
+  textAmount: 0.6,
+  logoAmount: 0.6,
+  logo: null,
+  logoPose: null,
+  textPose: null,
+  scanId: null,
+  ...curveDefaults,
+  placement: "Center",
+
+  width: 120,
+  length: 180,
+  thickness: 4,
+  shape: 0,
+  connected: false,
+  bridgeWidth: 18,
+  bridgeThickness: 1.6,
+  sections: null,
+  sectionBase: null,
+  color: palette["Racing red"],
+  finish: "Carbon fiber",
+  ...origin,
+};
+function restore() {
+  const saved = JSON.parse(localStorage.getItem("padforge") || "null");
+  if (saved) {
+    const scans = JSON.parse(localStorage.getItem("padforge-scans") || "[]");
+    saved.scanId ??= scans.find((scan) => scan.name === saved.bike)?.id ?? null;
+    delete saved.bike;
+    delete saved.year;
+  }
+  return { past: [], now: { ...initial, ...saved }, future: [] };
+}
+function historyReducer(h, { type, patch }) {
+  const { past, now, future } = h;
+  if (type === "undo")
+    return {
+      past: past.slice(0, -1),
+      now: past.at(-1),
+      future: [now, ...future],
+    };
+  if (type === "redo")
+    return { past: [...past, now], now: future[0], future: future.slice(1) };
+  if (
+    (patch.shape !== undefined && patch.shape !== now.shape) ||
+    (patch.placement && patch.placement !== now.placement)
+  ) {
+    patch = { ...patch, sections: null, sectionBase: null };
+    if (now.sectionBase && patch.width === undefined) {
+      patch.width = now.sectionBase.width;
+      patch.length = now.sectionBase.length;
+    }
+  }
+  if (patch.sections && !now.sections)
+    patch = { ...patch, sectionBase: { width: now.width, length: now.length } };
+  if (patch.thickness !== undefined)
+    patch = {
+      ...patch,
+      bridgeThickness: Math.min(
+        now.bridgeThickness,
+        Math.floor(patch.thickness * 6) / 10,
+      ),
+    };
+  const updated = { ...now, ...patch };
+  if (type === "preview")
+    return { ...h, now: updated, before: h.before || now };
+  const prev = h.before || now;
+  if (JSON.stringify(prev) === JSON.stringify(updated))
+    return { past, now: updated, future };
+  return { past: [...past.slice(-79), prev], now: updated, future: [] };
+}
+function Field({ prefix = "", label, value, min, max, step = 1, change }) {
+  const [draft, setDraft] = useState(null);
+  const props = { min, max, step };
+  return (
+    <div className="row">
+      <span>{label}</span>
+      <input
+        {...props}
+        type="range"
+        aria-label={prefix + label + " range"}
+        value={value}
+        style={{ "--progress": (100 * (value - min)) / (max - min) + "%" }}
+        onChange={(e) => change(+e.target.value, false)}
+        onPointerUp={() => change(value, true)}
+        onKeyUp={() => change(value, true)}
+        onBlur={() => change(value, true)}
+      />
+      <input
+        {...props}
+        type="number"
+        aria-label={prefix + label + " number"}
+        value={draft ?? value}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.target.blur();
+        }}
+        onBlur={() => {
+          if (draft)
+            change(
+              Math.max(
+                min,
+                Math.min(
+                  max,
+                  Number((Math.round(+draft / step) * step).toFixed(3)),
+                ),
+              ),
+              true,
+            );
+          setDraft(null);
+        }}
+      />
+    </div>
+  );
+}
+function Modal({ title, action, children, close, apply }) {
+  const ref = useRef();
+  useEffect(() => {
+    ref.current.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          apply(Object.fromEntries(new FormData(e.target)));
+          close();
+        }}
+      >
+        <div className="line">
+          <h2>{title}</h2>
+          <button type="button" onClick={close} aria-label="Close">
+            <X />
+          </button>
+        </div>
+        <div id="fields">{children}</div>
+        <button id="confirm" className="primary">
+          {action}
+        </button>
+      </form>
+    </dialog>
+  );
+}
+function Relief({ kind, s, change }) {
+  const mode = kind + "Mode",
+    amount = kind + "Amount",
+    engraved = s[mode] === "Engraved";
+  return (
+    <div className="relief">
+      <div className="locations">
+        {["Raised", "Engraved"].map((v) => (
+          <button
+            key={v}
+            aria-label={kind + " " + v}
+            aria-pressed={s[mode] === v}
+            className={s[mode] === v ? "active" : ""}
+            onClick={() => change({ [mode]: v })}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <Field
+        label={engraved ? "Depth" : "Height"}
+        prefix={kind + " "}
+        value={s[amount]}
+        min={0.1}
+        max={1.5}
+        step={0.1}
+        change={(v, done) => change({ [amount]: v }, done)}
+      />
+      <small>Millimeters from the pad face</small>
+    </div>
+  );
+}
+function SectionControls({ s, change }) {
+  const [active, setActive] = useState(0);
+  const { rows } = sectionLayout(s);
+  const current = rows[active];
+  const update = (key, v, done) => {
+    const sections = rows.map(({ width, length, gap }) => ({
+      width,
+      length,
+      gap,
+    }));
+    sections[active][key] = v;
+    change(adjustSections(s, sections), done);
+  };
+  const controls = [
+    ["width", "Width", 25, 180],
+    [
+      "length",
+      "Length",
+      Math.min(16, Math.floor(current.length)),
+      Math.max(100, Math.ceil(current.length)),
+    ],
+  ];
+  if (active) controls.push(["gap", "Gap above", 1, 30]);
+  return (
+    <details className="sections">
+      <summary>Individual sections</summary>
+      <div className="locations">
+        {rows.map((row, i) => (
+          <button
+            key={i}
+            className={i === active ? "active" : ""}
+            aria-pressed={i === active}
+            onClick={() => setActive(i)}
+          >
+            Part {i + 1}
+          </button>
+        ))}
+      </div>
+      {controls.map(([key, label, min, max]) => (
+        <Field
+          key={active + key}
+          prefix={"Part " + (active + 1) + " "}
+          label={label}
+          min={min}
+          max={max}
+          step={0.5}
+          value={+current[key].toFixed(2)}
+          change={(v, done) => update(key, v, done)}
+        />
+      ))}
+      <p className="credit">
+        Parts run from top to bottom. Gap above is the smallest vertical
+        clearance in mm. Overall size updates automatically.
+      </p>
+      <div className="line">
+        <b>
+          {+s.width.toFixed(1)} × {+s.length.toFixed(1)} mm
+        </b>
+        <button
+          type="button"
+          disabled={!s.sections}
+          onClick={() =>
+            change({
+              sections: null,
+              width: s.sectionBase.width,
+              length: s.sectionBase.length,
+            })
+          }
+        >
+          Reset parts
+        </button>
+      </div>
+    </details>
+  );
+}
+
+function App() {
+  const [history, dispatch] = useReducer(historyReducer, null, restore),
+    s = history.now;
+
+  const side = s.placement !== "Center";
+  const segmented = !side && panels(s.shape).length > 1;
+  const [scans, setScans] = useState(() =>
+    JSON.parse(localStorage.getItem("padforge-scans") || "[]"),
+  );
+  const spec = scans.find((scan) => scan.id === s.scanId);
+  const curved = !!spec || !!(s.dropX || s.dropY);
+  const [view, setView] = useState(spec ? "Tank" : "Pad"),
+    [zoom, setZoom] = useState(1),
+    [status, message] = useState(""),
+    [modal, open] = useState(""),
+    [wide, expand] = useState(false),
+    [toast, tell] = useState(""),
+    [busy, setBusy] = useState(false);
+  const [thumb, thumbnail] = useState(null);
+  const host = useRef(),
+    preview = useRef(),
+    timer = useRef();
+  const change = (patch, done = true) =>
+    dispatch({ type: done ? "commit" : "preview", patch });
+  const notice = (text) => {
+    tell(text);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => tell(""), 3000);
+  };
+  function switchView(v) {
+    setView(v);
+    preview.current.view(v);
+  }
+  useEffect(() => {
+    preview.current = createPreview(
+      host.current,
+      message,
+      change,
+      setZoom,
+      thumbnail,
+    );
+    const key = (e) => {
+      if (e.key === "Escape") expand(false);
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      preview.current.destroy();
+      window.removeEventListener("keydown", key);
+    };
+  }, []);
+  useEffect(() => {
+    preview.current.update(s, spec);
+  }, [s]);
+  useEffect(() => {
+    switchView(spec ? "Tank" : "Pad");
+  }, [spec]);
+  async function addScan({ file, title }) {
+    if (!title.trim()) return notice("Enter a scan name.");
+    if (scans.some((m) => m.name === title.trim() + " · tank scan"))
+      return notice("Choose a different name for this scan.");
+    try {
+      const scan = await registerScan(file, title);
+      const next = [scan, ...scans];
+      localStorage.setItem("padforge-scans", JSON.stringify(next));
+      setScans(next);
+      change({ ...origin, scanId: scan.id });
+    } catch (error) {
+      notice(error.message);
+    }
+  }
+  const save = () => {
+    localStorage.setItem("padforge", JSON.stringify(s));
+    notice("Design saved in this browser");
+  };
+  async function download() {
+    setBusy(true);
+    try {
+      const blob = await exportPad(preview.current.current()),
+        a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download =
+        s.name +
+        "-" +
+        s.placement +
+        (segmented ? (s.connected ? "-connected" : "-separate") : "") +
+        (curved ? "-curved" : "-flat") +
+        ".stl";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    } catch (e) {
+      console.error(e);
+      notice("STL export failed. Please retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const field = ([key, label, min, max, step]) => (
+    <Field
+      key={key}
+      prefix={key === "bridgeWidth" ? "Bridge " : ""}
+      label={label}
+      min={min}
+      max={max}
+      step={step}
+      value={+s[key].toFixed(2)}
+      change={(v, done) => {
+        if (segmented && s.sections && ["width", "length"].includes(key)) {
+          const ratio = v / s[key];
+          const sections = s.sections.map((p) =>
+            key === "width"
+              ? { ...p, width: p.width * ratio }
+              : { ...p, length: p.length * ratio, gap: p.gap * ratio },
+          );
+          change(adjustSections(s, sections), done);
+        } else change({ [key]: v }, done);
+      }}
+    />
+  );
+  const close = () => open("");
+  return (
+    <>
+      <header>
+        <strong>
+          <svg width="37" height="32" viewBox="0 0 37 32">
+            <path
+              fill="#ed3828"
+              d="M12 2H37L33 9H9ZM8 12H29L25 19H5ZM4 22H14L10 30H0Z"
+            />
+          </svg>
+          PADFORGE
+        </strong>
+        <button id="titleBtn" onClick={() => open("name")}>
+          {s.name}
+          <Pencil />
+        </button>
+        <div className="space" />
+        <button id="save" onClick={save}>
+          <Save />
+          Save
+        </button>
+        <button
+          className="primary"
+          id="export"
+          disabled={busy || !!status || !!(spec && !thumb)}
+          onClick={() => open("export")}
+        >
+          <Download />
+          Export STL
+        </button>
+      </header>
+      <main>
+        <section id="stage" className={wide ? "wide" : ""}>
+          <div id="viewer" ref={host} />
+          <div className="float views">
+            {[
+              ...(spec ? [["Tank", Focus]] : []),
+              ["Pad", Box],
+              ["Top", Focus],
+            ].map(([v, Icon]) => (
+              <button
+                key={v}
+
+                className={view === v ? "selected" : ""}
+                onClick={() => switchView(v)}
+              >
+                <Icon />
+                {v}
+              </button>
+            ))}
+          </div>
+          <div className="float history">
+            <button
+              title="Undo"
+              disabled={!history.past.length}
+              onClick={() => dispatch({ type: "undo" })}
+            >
+              <Undo2 />
+            </button>
+            <button
+              title="Redo"
+              disabled={!history.future.length}
+              onClick={() => dispatch({ type: "redo" })}
+            >
+              <Redo2 />
+            </button>
+            <button
+              title="Reset design"
+              onClick={() => {
+                change({ ...initial, name: s.name, scanId: s.scanId });
+                switchView(spec ? "Tank" : "Pad");
+              }}
+            >
+              <RotateCcw />
+            </button>
+          </div>
+          {(s.text || s.logo) && (
+            <button className="float editArt" onClick={() => open("art")}>
+              <Pencil />
+              Edit artwork
+            </button>
+          )}
+          {status && <div className="loading">{status}</div>}
+          <div className="float zoom">
+            <button
+              title="Zoom out"
+              onClick={() => preview.current.zoomBy(-0.1)}
+            >
+              <Minus />
+            </button>
+            <span>{Math.round(zoom * 100)}%</span>
+            <button title="Zoom in" onClick={() => preview.current.zoomBy(0.1)}>
+              <Plus />
+            </button>
+            <button title="Fit to view" onClick={() => switchView(view)}>
+              <Scan />
+            </button>
+          </div>
+          <div id="hint">
+            <Mouse />
+            {view === "Tank"
+              ? "Drag pad to move · Drag tank to orbit"
+              : "Drag to orbit"}{" "}
+            · Scroll to zoom
+          </div>
+          <button
+            className="float expand"
+            title="Toggle full preview"
+            onClick={() => expand(!wide)}
+          >
+            <Maximize2 />
+          </button>
+        </section>
+        <aside>
+          <article>
+            {
+              <>
+                <h2>Pad location</h2>
+                <div className="locations">
+                  {["Center", "Left", "Right", "Pair"].map((location) => (
+                    <button
+                      key={location}
+                      className={s.placement === location ? "active" : ""}
+                      aria-pressed={s.placement === location}
+                      onClick={() => {
+                        if (location === s.placement) return;
+                        const dimensions =
+                          location === "Center"
+                            ? [spec?.width || 120, spec?.length || 180]
+                            : spec?.side || [160, 94];
+                        change({
+                          placement: location,
+                          ...(location === "Center" || !side
+                            ? {
+                                ...origin,
+                                ...curveDefaults,
+                                width: dimensions[0],
+                                length: dimensions[1],
+                              }
+                            : {}),
+                        });
+                      }}
+                    >
+                      {location}
+                    </button>
+                  ))}
+                </div>
+              </>
+            }
+            <h2>{side ? "Side grip shape" : "Pad shape"}</h2>
+            <div id="shapes">
+              {["Sport", "Touring", "Classic", "Shield", "Rally", "Arrow"].map(
+                (name, i) => (
+                  <button
+                    key={name}
+                    className={s.shape === i ? "active" : ""}
+                    onClick={() => change({ shape: i })}
+                  >
+                    {side ? (
+                      <svg viewBox="-85 -50 170 100" style={{ width: 68 }}>
+                        <polygon
+                          points={sideOutline(i)
+                            .map((a) => a.join(","))
+                            .join(" ")}
+                        />
+                      </svg>
+                    ) : (
+                      <svg viewBox="-62 -1 124 186">
+                        {s.connected && i !== 3 && (
+                          <rect
+                            x={(-60 * s.bridgeWidth) / s.width}
+                            y="34"
+                            width={(120 * s.bridgeWidth) / s.width}
+                            height="132"
+                          />
+                        )}
+                        {panels(i).map((p, j) => (
+                          <polygon
+                            key={j}
+                            points={p.map((a) => a.join(",")).join(" ")}
+                          />
+                        ))}
+                      </svg>
+                    )}
+                    {name}
+                  </button>
+                ),
+              )}
+            </div>
+            <div className="adv">
+              <h2>Adventure series</h2>
+              <p>
+                Inspired by commercial pads. Check dimensions and curvature for
+                your tank.
+              </p>
+              {adventure.map(
+                ({ name, reference, center, sides, color }, index) => {
+                  const shape = firstAdventure + index;
+                  return (
+                    <button
+                      key={name}
+                      aria-pressed={s.shape === shape}
+                      style={{ "--stripe": color }}
+                      onClick={() =>
+                        change({ shape, color, finish: "Rubber grain" })
+                      }
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox={side ? "-85 -50 170 100" : "-62 -1 124 186"}
+                      >
+                        {(side ? sides : center).map((points, i) => (
+                          <polygon key={i} points={points.join(" ")} />
+                        ))}
+                      </svg>
+                      <span>
+                        {name}
+                        <small>{reference}</small>
+                      </span>
+                      {s.shape === shape && <span aria-hidden="true">✓</span>}
+                    </button>
+                  );
+                },
+              )}
+              {side && s.shape === firstAdventure && (
+                <p>
+                  Upper and lower grips · {s.placement === "Pair" ? 4 : 2}{" "}
+                  pieces per STL
+                </p>
+              )}
+            </div>
+            {segmented ? (
+              <div style={{ marginTop: 16 }}>
+                <div className="locations" style={{ marginBottom: 8 }}>
+                  {["Separate", "Connected"].map((label, i) => (
+                    <button
+                      key={label}
+                      aria-pressed={s.connected === !!i}
+                      className={s.connected === !!i ? "active" : ""}
+                      onClick={() => change({ connected: !!i })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {s.connected && (
+                  <>
+                    {field(["bridgeWidth", "Width", 8, 32])}
+                    <Field
+                      prefix="Bridge "
+                      label="Thickness"
+                      min={0.5}
+                      max={Math.floor(s.thickness * 6) / 10}
+                      step={0.1}
+                      value={s.bridgeThickness}
+                      change={(v, done) => change({ bridgeThickness: v }, done)}
+                    />
+                  </>
+                )}
+                <p className="credit">
+                  {s.connected
+                    ? "Bridge dimensions in mm. Thickness is limited to 60% of the pad thickness."
+                    : panels(s.shape).length + " separate pieces in one STL."}
+                </p>
+                <SectionControls key={s.shape} s={s} change={change} />
+              </div>
+            ) : (
+              !side && (
+                <p className="credit">
+                  This design is already one continuous piece.
+                </p>
+              )
+            )}
+          </article>
+          <article>
+            <h2>Custom logo</h2>
+            <label className="upload">
+              {s.logo ? "Replace logo" : "Upload logo"}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                onChange={async (e) => {
+                  const file = e.target.files[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  try {
+                    const logo = await traceLogo(file);
+                    change({ logo, logoPose: null });
+                    open("art");
+                  } catch (error) {
+                    notice(error.message);
+                  }
+                }}
+              />
+            </label>
+            {s.logo && (
+              <div className="line">
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {s.logo.name}
+                </span>
+                <button
+                  aria-label="Remove logo"
+                  onClick={() => change({ logo: null, logoPose: null })}
+                >
+                  <X />
+                </button>
+              </div>
+            )}
+            <p className="credit">
+              PNG, SVG, WebP or JPG · 5 MB max. Use a transparent background or
+              dark artwork on white.
+            </p>
+            {s.logo && <Relief kind="logo" s={s} change={change} />}
+          </article>
+          <article>
+            <h2>Text</h2>
+            <label>
+              Font
+              <select
+                aria-label="Font"
+                value={s.font}
+                style={{ fontFamily: "Pad " + s.font }}
+                onChange={(e) => {
+                  if (!supported(s.text, e.target.value))
+                    return notice(
+                      "Choose a font that supports all letters in your text.",
+                    );
+                  change({ font: e.target.value });
+                }}
+              >
+                {fontNames.map((name) => (
+                  <option key={name} style={{ fontFamily: "Pad " + name }}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <form
+              key={s.text}
+              className="lettering"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const text = e.currentTarget.elements.labelText.value.trim();
+                if (!supported(text, s.font))
+                  return notice(
+                    "This font does not include one of these characters.",
+                  );
+                change({ text, textPose: null });
+              }}
+            >
+              <input
+                aria-label="Pad text"
+                style={{ fontFamily: "Pad " + s.font }}
+                name="labelText"
+                maxLength={14}
+                placeholder="Your name or number"
+                defaultValue={s.text}
+              />
+              <button>Apply</button>
+              {s.text && (
+                <button
+                  type="button"
+                  aria-label="Remove text"
+                  onClick={() => change({ text: "" })}
+                >
+                  <X />
+                </button>
+              )}
+            </form>
+            {s.text && <Relief kind="text" s={s} change={change} />}
+            {(s.text || s.logo) && (
+              <button
+                className="import"
+                style={{ marginTop: 10 }}
+                onClick={() => open("art")}
+              >
+                Move, resize & rotate
+              </button>
+            )}
+            <p className="credit">
+              Up to 14 characters. Engraving cuts through any overlapping raised
+              artwork.
+            </p>
+          </article>
+          <article>
+            <h2>
+              Dimensions <small>mm</small>
+            </h2>
+            {[
+              [
+                "width",
+                side ? "Length" : "Width",
+                Math.min(70, Math.floor(s.width)),
+                side ? 215 : 180,
+              ],
+              [
+                "length",
+                side ? "Height" : "Length",
+                side ? 50 : Math.min(110, Math.floor(s.length)),
+                side ? 135 : Math.max(250, Math.ceil(s.length)),
+              ],
+              ["thickness", "Thickness", 2, 8, 0.5],
+            ].map(field)}
+          </article>
+          <article>
+            <h2>Tank surface</h2>
+            {scans.length > 0 && (
+              <label>
+                Surface source
+                <select
+                  aria-label="Surface source"
+                  value={s.scanId || ""}
+                  onChange={(e) =>
+                    change({ ...origin, scanId: e.target.value || null })
+                  }
+                >
+                  <option value="">Manual curvature</option>
+                  {scans.map((scan) => (
+                    <option key={scan.id} value={scan.id}>
+                      {scan.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {thumb && <img width="100" alt="Imported tank" src={thumb} />}
+            <button className="import" onClick={() => open("scan")}>
+              Import a tank STL
+            </button>
+          </article>
+          {!spec && (
+            <article>
+              <h2>
+                Tank curvature <small>mm</small>
+              </h2>
+              <p className="credit">
+                Measure the drop from the center tangent to each edge at the
+                chosen dimensions. Enter 0 for a flat axis.
+              </p>
+              {[
+                ["dropX", "Horizontal", -25, 35, 0.5],
+                ["dropY", "Vertical", -25, 35, 0.5],
+              ].map(field)}
+              <p className="credit">
+                Symmetric approximation. Import a tank scan for a surface match.
+              </p>
+            </article>
+          )}
+          {spec && (
+            <article>
+              <div className="line">
+                <h2>Tank placement</h2>
+                <button
+                  className="center"
+                  onClick={() => {
+                    change(origin);
+                    switchView("Tank");
+                  }}
+                >
+                  Center pad
+                </button>
+              </div>
+              {[
+                ["x", side ? "Forward" : "Across", -35, 35],
+                ["y", side ? "Up" : "Along", -20, 20],
+                ["rotation", "Angle °", -30, 30],
+              ].map(field)}
+              <div className="credit">
+                Offsets in mm · Preview fit is approximate.
+              </div>
+            </article>
+          )}
+          <article>
+            <h2>Appearance</h2>
+            <label>
+              Surface finish
+              <select
+                value={s.finish}
+                onChange={(e) => change({ finish: e.target.value })}
+              >
+                <option>Carbon fiber</option>
+                <option>Matte</option>
+                <option>Rubber grain</option>
+              </select>
+            </label>
+            <div className="line">
+              Accent color
+              <span id="colorName">
+                {Object.keys(palette).find((k) => palette[k] === s.color)}
+              </span>
+            </div>
+            <div id="colors">
+              {Object.entries(palette).map(([name, color]) => (
+                <button
+                  key={name}
+                  title={name}
+                  className={s.color === color ? "active" : ""}
+                  style={{
+                    background: color,
+                    "--swatch": name === "White" ? "#aaa" : color,
+                    color: name === "White" ? "#222" : "white",
+                  }}
+                  onClick={() => change({ color })}
+                >
+                  {s.color === color && <Check />}
+                </button>
+              ))}
+            </div>
+          </article>
+        </aside>
+      </main>
+      {modal === "scan" && (
+        <Modal
+          key="scan"
+          title="Import a tank scan"
+          action="Use this tank"
+          close={close}
+          apply={addScan}
+        >
+          <label>
+            Scan name
+            <input
+              name="title"
+              placeholder="My tank scan"
+              required
+              maxLength={70}
+            />
+          </label>
+          <label>
+            Tank only · STL up to 50 MB
+            <input name="file" type="file" accept=".stl" required />
+          </label>
+          Use a full tank in millimeters, Z up and +Y toward the handlebars.
+          Your scan supplies the geometry and stays in this browser.
+        </Modal>
+      )}
+      {modal === "name" && (
+        <Modal
+          title="Rename design"
+          action="Rename"
+          close={close}
+          apply={(data) => change({ name: data.name.trim() || initial.name })}
+        >
+          <input name="name" required maxLength={45} defaultValue={s.name} />
+        </Modal>
+      )}
+      {modal === "export" && (
+        <Modal
+          title="Export STL"
+          action="Download STL"
+          close={close}
+          apply={download}
+        >
+          <b>
+            {s.name} · {s.placement}
+          </b>
+          <p>
+            {+s.width.toFixed(2)} × {+s.length.toFixed(2)} × {s.thickness} mm{" "}
+            {side
+              ? "(length × height × thickness)"
+              : "(width × length × thickness)"}
+          </p>
+          {segmented && (
+            <p>
+              {s.connected
+                ? "One connected pad · " +
+                  s.bridgeWidth +
+                  " × " +
+                  s.bridgeThickness +
+                  " mm bridge"
+                : panels(s.shape).length + " separate pieces"}
+            </p>
+          )}
+          {curved ? (
+            <>
+              <b>Curved STL</b>
+              <p>
+                {s.placement === "Pair"
+                  ? "Both side grips in one file. Separate them in the slicer or export Left and Right individually."
+                  : side
+                    ? s.placement + " grip."
+                    : "Center pad."}{" "}
+                {spec
+                  ? "Each piece follows the imported tank at your chosen position and angle."
+                  : "The STL uses your manual edge drops."}{" "}
+                Dimensions above describe the pad before bending. Check slicer
+                orientation and supports.
+              </p>
+            </>
+          ) : (
+            <b>Flat STL · {s.placement} · No curvature entered.</b>
+          )}
+          {s.text && (
+            <p>
+              Text · {s.font} · {s.textMode} {s.textAmount} mm
+            </p>
+          )}
+          {s.logo && (
+            <p>
+              Logo · {s.logoMode} {s.logoAmount} mm
+            </p>
+          )}
+          <p>
+            Raised artwork adds to the listed thickness. Colors and textures are
+            visual only.
+          </p>
+          <p>
+            Check a test print on your actual tank before final fabrication.
+          </p>
+        </Modal>
+      )}
+      {modal === "art" && (s.text || s.logo) && (
+        <ArtworkEditor
+          design={s}
+          outlines={preview.current.outlines()}
+          close={close}
+          apply={change}
+        />
+      )}
+      {toast && <div id="toast">{toast}</div>}
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
