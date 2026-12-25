@@ -257,6 +257,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
           sign === signs.at(-1)
             ? base
             : new T.Mesh(base.geometry.clone(), base.material);
+        mesh.userData.marks = flat.userData.marks;
         mesh.userData.missing = base.userData.missing;
         mesh.userData.original = base.userData.original;
         if (sign === -1 && (s.text || s.logo)) {
@@ -266,6 +267,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
           mesh.geometry = readable.geometry;
           mesh.userData.missing = readable.userData.missing;
           mesh.userData.original = readable.userData.original;
+          mesh.userData.marks = reversed.userData.marks;
           dispose(reversed);
         }
         if (sign === -1) {
@@ -397,7 +399,10 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
     update,
     view,
     zoomBy: (v) => scale(zoom + v),
-    footprint: () => flat.userData.footprint,
+    footprint: () => ({
+      outline: flat.userData.footprint,
+      marks: patches.map(({ mesh }) => mesh.userData.marks),
+    }),
     outlines: () => flat.userData.outlines,
     current: () => {
       if ((model && !bike) || !valid) return null;

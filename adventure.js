@@ -220,6 +220,45 @@ export const adventure = [
       ],
     ],
   },
+  {
+    name: "Summit",
+    reference: "Royal Enfield Himalayan 450",
+    estimates: padSizes(139, 215, 210, 108),
+    sizing: ["Eazi-Grip D", "Photo estimate"],
+    color: "#db9034",
+    radius: 12,
+    finish: "Hex studs",
+    center: [
+      [
+        [0, 0],
+        [56, 0],
+        [60, 18],
+        [45, 61],
+        [0, 61],
+      ],
+      [
+        [0, 71],
+        [44, 71],
+        [52, 94],
+        [34, 173],
+        [17, 185],
+        [0, 185],
+      ],
+    ],
+    sides: [
+      [
+        [-80, -32],
+        [-69, -42],
+        [67, -42],
+        [81, -31],
+        [80, -16],
+        [39, 37],
+        [20, 42],
+        [-68, 14],
+        [-80, 1],
+      ],
+    ],
+  },
 ].map((d) => ({ ...d, center: d.center.map(symmetric) }));
 
 // Raised tread in the same design coordinates as the inset faces.

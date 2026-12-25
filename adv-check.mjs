@@ -53,7 +53,7 @@ try {
   await p.waitForSelector("#viewer canvas");
   for (const placement of ["Center", "Pair"]) {
     await p.getByRole("button", { name: placement, exact: true }).click();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       await p.locator(".adv button").nth(i).click();
       const center = placement === "Center";
       const [width, length] = (
@@ -64,6 +64,7 @@ try {
               [142, 218],
               [128, 213],
               [147, 221],
+              [139, 215],
             ]
           : [
               [240, 90],
@@ -71,6 +72,7 @@ try {
               [240, 90],
               [222, 120],
               [222, 100],
+              [210, 108],
             ]
       )[i];
       for (const [label, expected] of [
@@ -93,7 +95,7 @@ try {
       ]);
       checkMesh(
         await readFile(await dl.path()),
-        placement === "Pair" ? (i === 0 ? 4 : 2) : [3, 2, 1, 4, 3][i],
+        placement === "Pair" ? (i === 0 ? 4 : 2) : [3, 2, 1, 4, 3, 2][i],
       );
       console.log(placement, i);
     }
@@ -119,7 +121,13 @@ try {
     checkMesh(file, 1);
     return file.readUInt32LE(80);
   }
-  for (const name of ["Honeycomb", "Diamond", "Chevron"]) {
+  for (const name of [
+    "Honeycomb",
+    "Diamond",
+    "Hex studs",
+    "Snake skin",
+    "Chevron",
+  ]) {
     await finish.selectOption(name);
     if (name !== "Honeycomb")
       assert.equal(await density.inputValue(), "Extra dense");

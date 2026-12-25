@@ -138,6 +138,11 @@ const greek = {
   "Texture height": "Ύψος υφής",
   "Stripped steel": "Ραβδωτό ατσάλι",
   "Rubber grain": "Κόκκοι καουτσούκ",
+  "Photo estimate": "Εκτίμηση από φωτογραφία",
+  "Snake skin": "Δέρμα φιδιού",
+  "Hex studs": "Εξαγωνικές προεξοχές",
+  "Black marks are raised. Gray marks are engraved. ":
+    "Μαύρο για ανάγλυφο και γκρι για χάραξη. ",
   Honeycomb: "Κηρήθρα",
   Diamond: "Ρόμβοι",
   Chevron: "Ψαροκόκαλο",

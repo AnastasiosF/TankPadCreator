@@ -38,19 +38,28 @@ export async function fitPdf(s, footprint) {
   const cols = tiles(s.width + 1, width),
     rows = tiles(s.length + 1, height);
   const sides = s.placement === "Pair" ? ["Left", "Right"] : [s.placement];
-  for (const side of sides) {
+  for (const [index, side] of sides.entries()) {
     const sign = side === "Left" ? -1 : 1;
-    const outline = footprint
-      .map(
-        (ring) =>
-          ring
-            .map(
-              ([x, y], i) =>
-                (i ? "L" : "M") + (sign * x).toFixed(4) + " " + (-y).toFixed(4),
-            )
-            .join(" ") + " Z",
-      )
-      .join(" ");
+    const path = (rings) =>
+      rings
+        .map(
+          (ring) =>
+            ring
+              .map(
+                ([x, y], i) =>
+                  (i ? "L" : "M") +
+                  (sign * x).toFixed(4) +
+                  " " +
+                  (-y).toFixed(4),
+              )
+              .join(" ") + " Z",
+        )
+        .join(" ");
+    const outline = path(footprint.outline);
+    const marks = footprint.marks[index].map(({ engraved, rings }) => ({
+      engraved,
+      d: path(rings),
+    }));
     for (let row = 0; row < rows; row++)
       for (let col = 0; col < cols; col++) {
         const page = doc.addPage([w * mm, h * mm]);
@@ -124,6 +133,16 @@ export async function fitPdf(s, footprint) {
           borderWidth: 0.22,
           borderColor: ink,
         });
+        // Preserve counters in glyphs and logos. Engraving cuts through raised marks.
+        for (const engraved of [false, true])
+          for (const mark of marks)
+            if (mark.engraved === engraved)
+              page.drawSvgPath(mark.d, {
+                x: cx * mm,
+                y: (h - cy) * mm,
+                scale: mm,
+                color: engraved ? rgb(0.7, 0.7, 0.7) : ink,
+              });
         page.pushOperators(popGraphicsState());
         if (tiled) {
           for (const x of [left + 5, w - left - 5])
@@ -142,8 +161,8 @@ export async function fitPdf(s, footprint) {
         );
         text(
           el
-            ? "Ελέγξτε την κλίμακα πριν κόψετε. Επίπεδο περίγραμμα."
-            : "Measure the scale before cutting. Flat outline only.",
+            ? "Ελέγξτε την κλίμακα πριν κόψετε. Μαύρο ανάγλυφο, γκρι χάραξη."
+            : "Measure the scale before cutting. Black raised, gray engraved.",
           left,
           h - 10,
           8,

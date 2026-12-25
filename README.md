@@ -12,7 +12,7 @@
 
 ![TankPadCreator showing a connected Ridgeline center pad and the shape library](docs/screenshots/designer.png)
 
-Choose from 11 designs, adjust individual sections, and add raised or engraved artwork. Work flat, enter measured curvature, or position your design on a tank scan. The editor processes your files and generates the STL in your browser.
+Choose from 12 designs, adjust individual sections, and add raised or engraved artwork. Work flat, enter measured curvature, or position your design on a tank scan. The editor processes your files and generates the STL in your browser.
 
 > [!IMPORTANT]
 > The templates are original designs. Motorcycle names identify styling references only. Measure your tank and check a test print before making the final pad.
@@ -28,14 +28,14 @@ Use **EL** or **EN** in the header to switch languages without losing edits. The
 3. **Choose a shape.** To reproduce the first screenshot, select **Ridgeline**, then **Connected**. Pick the shape and location before fine-tuning parts. Changing either resets individual section adjustments.
 4. **Set dimensions.** Scroll to **Dimensions** and enter measurements in millimeters using the sliders or number fields. Center pads use width and length. Side grips use length and height. Thickness ranges from 2 to 8 mm.
 5. **Check the surface.** Leave both curvature values at zero for a flat print, or follow [Tank fit](#tank-fit) for a curved pad.
-6. **Check the fit.** Choose **PDF → Download PDF** and print on A4 at **100% / Actual size** with **Fit to page** off. Check the 50 mm ruler. Align red crosses on oversized templates with 10 mm of overlap, then cut along the black outline. **Pair** gives you mirrored grips on separate pages. The template shows the flat footprint before bending, so use it to check coverage and placement only.
+6. **Check the fit.** Choose **PDF → Download PDF** and print on A4 at **100% / Actual size** with **Fit to page** off. Check the 50 mm ruler. Align red crosses on oversized templates with 10 mm of overlap, then cut along the black outline. **Pair** gives you mirrored grips on separate pages. Text and logos follow the same size, rotation, position and clipping as the STL. Black artwork is raised and gray artwork is engraved. The template shows the flat footprint before bending, so use it to check coverage and placement only.
 7. **Save and export.** Click **Save** to keep the current design in this browser. Click **Export STL**, review the summary, then choose **Download STL**.
 
 **Navigate the preview** — Drag to orbit and scroll to zoom. Switch between **Pad** and **Top**, use the zoom buttons or **Fit to view**, and expand the preview for a closer look. Use **Undo**, **Redo**, or **Reset design** to revise your work.
 
 ## Shapes and sections
 
-The standard library includes **Sport**, **Touring**, **Classic**, **Shield**, **Rally**, and **Arrow**. The five Adventure designs each include a center profile and matching side grips.
+The standard library includes **Sport**, **Touring**, **Classic**, **Shield**, **Rally**, and **Arrow**. The six Adventure designs each include a center profile and matching side grips.
 
 | Template | Commercial reference |
 | --- | --- |
@@ -44,6 +44,7 @@ The standard library includes **Sport**, **Touring**, **Classic**, **Shield**, *
 | Dune | [Yamaha Ténéré 700 rubber tank pad](https://shop.yamaha-motor.com.au/product/off-road/adventure/tenere-700/bw3-ftpad-00) |
 | Vector | [KTM 890 Adventure grips](https://endurrad.com/en/products/adesivi-serbatoio-per-ktm-890-adventure-2021-2022-71846) |
 | Delta | [CFMOTO 450MT knee grips](https://cfmotobenelux.com/en/product/450mt-tankpad/) |
+| Summit | Royal Enfield Himalayan 450 · two-piece protector and tapered knee grips |
 
 ### Adventure sizing references
 
@@ -56,10 +57,11 @@ Select a template under **Adventure series**. All dimensions below are in millim
 | Dune · Yamaha Ténéré 700 | [142 × 218 · Eazi-Grip A](https://eazi-grip.com.au/eazi-grip-product-finder/yamaha/tenere-700) | [240 × 90 · Zaddox Grip M](https://www.motea-shop.com/en_us/tank-traction-pad-lateral-compatible-with-yamaha-tenere-700-zaddox-grip-m-black-214184-0) |
 | Vector · KTM 890 Adventure | [128 × 213 · Puig Spirit, 2022](https://puighitechparts.es/en/tuning-motos/tank-pads/spirit-tank-pads?bike=29660) | [222 × 120 · universal Stompgrip](https://www.4moto-shop.de/stompgrip-universal-s-2-pcs-ca-222-mm-x-120-mm.html?language=en) |
 | Delta · CFMOTO 450MT | [147 × 221 · Eazi-Grip F](https://eazi-grip.com.au/eazi-grip-product-finder/cfmoto/450mt) | [222 × 100 · universal Moto Discovery](https://moto-discovery.com/eshop/en/rubber-side-tank-pads-set-large-6727.html?___from_store=fr) |
+| Summit · Royal Enfield Himalayan 450 | [139 × 215 · Eazi-Grip D](https://eazi-grip.com.au/eazi-grip-product-finder/royal-enfield/himalayan-450) | 210 × 108 · estimated from photo proportions |
 
 The Zaddox pads are cut-to-fit. Ridgeline uses the combined footprint of both pieces on one side and draws on two different Honda generations. KTM and CFMOTO side sizes use universal examples because model-specific dimensions were unavailable. Check a paper outline against your bike before printing.
 
-All five presets use the same nominal 3 mm thickness and 0.6 mm center or 0.8 mm side texture height. These are editable design choices. Raised details can increase total thickness.
+All six presets use the same nominal 3 mm thickness and 0.6 mm center or 0.8 mm side texture height. These are editable design choices. Raised details can increase total thickness.
 
 Use **Edit dimensions** to change size and thickness, and **Surface texture & appearance** to change relief. Switching between center and side keeps their dimensions separately. **Reset estimates** restores the current location’s estimated dimensions and texture height, clearing individual section edits for that location.
 
@@ -97,7 +99,7 @@ Choose **Pair** to preview both grips together. For separate files, export **Lef
 
 ### Printable surface textures
 
-In **Surface texture & appearance**, choose **Stripped steel** for a raised weave, **Rubber grain** for grip dots, **Honeycomb** for open hexagons, **Diamond** for angular studs, or **Chevron** for V-shaped ribs.
+In **Surface texture & appearance**, choose **Stripped steel** for a raised weave, **Rubber grain** for grip dots, **Hex studs** for solid hexagons, **Snake skin** for staggered scales, **Honeycomb** for open hexagons, **Diamond** for angular studs, or **Chevron** for V-shaped ribs.
 
 **Pattern density** offers Sparse, Standard, Dense, and Extra dense presets. Selecting a preset applies that density across finishes, with size and spacing in millimeters tailored to each pattern. Adjust either value for a custom pattern. Select **Custom** to recall the last manual values for that finish. Use **Save** to keep your settings across reloads. Smaller motifs and narrower gaps fit more elements on the pad and can increase export time and file size.
 

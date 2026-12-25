@@ -735,7 +735,7 @@ function App() {
                         change({
                           shape,
                           color,
-                          finish: "Rubber grain",
+                          finish: adventure[index].finish ?? "Rubber grain",
                           ...(estimates &&
                             s.shape !== shape && {
                               ...estimates[padType],
@@ -775,7 +775,7 @@ function App() {
             {estimates && (
               <div className="credit">
                 {t("Size reference ·")}{" "}
-                {adventure[s.shape - firstAdventure].sizing[side ? 1 : 0]}.{" "}
+                {t(adventure[s.shape - firstAdventure].sizing[side ? 1 : 0])}.{" "}
                 {t("Estimated fit only. Check your tank before printing.")}
                 <div className="locations">
                   <button
@@ -1177,6 +1177,8 @@ function App() {
             )}
           </p>
           <p>
+            {(s.text || s.logo) &&
+              t("Black marks are raised. Gray marks are engraved. ")}
             {s.placement === "Pair" &&
               t("Left and right grips print on separate sheets. ")}
             {t(

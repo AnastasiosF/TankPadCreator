@@ -506,6 +506,7 @@ export function printableMesh(group) {
     }
     const base = keep(Manifold.union(body));
     // Base contact outline includes bridges and gaps, before tank projection.
+    group.userData.marks = [];
     group.userData.footprint = keep(base.slice(0.001)).toPolygons();
     const faceZ = s.text || s.logo ? s.thickness : (s.thickness * 4.6) / 5;
     // Slice after sizing each section. Keep a physical rim around the
@@ -544,6 +545,7 @@ export function printableMesh(group) {
           continue;
         }
         const engraved = s[item.key + "Mode"] === "Engraved";
+        group.userData.marks.push({ engraved, rings: clipped.toPolygons() });
         const amount = s[item.key + "Amount"];
         // Cut through any overlapping relief. Heights and depths share the pad face datum.
         const tool = keep(clipped.extrude(amount + (engraved ? 2.1 : 0.1)));

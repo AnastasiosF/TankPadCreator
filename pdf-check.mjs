@@ -17,7 +17,7 @@ try {
   });
   const preset = p.locator(".adv button").nth(1);
   await preset.click();
-  async function check(name, count) {
+  async function check(name, count, marks = 0) {
     await p.click("#fitPdf");
     const [download] = await Promise.all([
       p.waitForEvent("download"),
@@ -32,6 +32,12 @@ try {
       const stream = inflateSync(
         page.node.Contents().lookup(0).getContents(),
       ).toString();
+      const layers = stream.split("W\nn\n")[1].split("\nQ\nQ")[0].split("\nQ");
+      assert.equal(layers.length - 1, marks);
+      if (marks === 2) {
+        assert(layers[1].includes("0.08 0.09 0.11 rg"));
+        assert(layers[2].includes("0.7 0.7 0.7 rg"));
+      }
       const cut = stream.split("W\nn\n")[1]?.split("\nQ")[0];
       const mm = 72 / 25.4;
       assert.equal(page.getWidth(), (count === 1 ? 210 : 297) * mm);
@@ -72,7 +78,17 @@ try {
   await p.fill('[name="labelText"]', "Αθήνα 800");
   await p.getByRole("button", { name: "Εφαρμογή", exact: true }).click();
   assert.equal(await p.getByLabel("Γραμματοσειρά").inputValue(), "DejaVu Sans");
-  await check("tiles", 4);
+  await check("tiles", 4, 1);
+  await p.locator(".upload input").setInputFiles({
+    name: "mark.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><path d="M5 5H95V28H30V95H5Z"/></svg>',
+    ),
+  });
+  await p.getByText("Εφαρμογή γραφικών", { exact: true }).click();
+  await p.click('[aria-label="logo Engraved"]');
+  await check("tiles", 4, 2);
   await p.click("#save");
   await p.reload();
   await p.getByText("Ζεύγος", { exact: true }).waitFor();

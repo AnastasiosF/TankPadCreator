@@ -33,6 +33,8 @@ function inside(rings, x, y) {
 export const patterns = {
   "Stripped steel": [4, 0.8],
   "Rubber grain": [2.8, 1.2],
+  "Hex studs": [6, 0.65],
+  "Snake skin": [5, 0.75],
   Honeycomb: [6, 0.6],
   Diamond: [5, 1],
   Chevron: [8, 1],
@@ -46,7 +48,7 @@ export function textureInset(s) {
   // Radius of the enclosing circle, plus clearance for edges and artwork.
   return (
     size *
-      (s.finish === "Honeycomb"
+      (["Honeycomb", "Hex studs", "Snake skin"].includes(s.finish)
         ? 1 / Math.sqrt(3)
         : s.finish === "Chevron"
           ? 0.6
@@ -60,12 +62,17 @@ export function texturePaths(s, rings) {
   const { size, spacing } = patternSettings(s);
   const pitch = size + spacing;
   const r = size / 2;
-  const stagger = s.finish === "Honeycomb" || s.finish === "Rubber grain";
-  const dy = stagger
-    ? (pitch * Math.sqrt(3)) / 2
-    : s.finish === "Chevron"
-      ? size * 0.56 + spacing
-      : pitch;
+  const stagger =
+    ["Honeycomb", "Hex studs", "Snake skin"].includes(s.finish) ||
+    s.finish === "Rubber grain";
+  const dy =
+    s.finish === "Snake skin"
+      ? size * 0.75 + spacing
+      : stagger
+        ? (pitch * Math.sqrt(3)) / 2
+        : s.finish === "Chevron"
+          ? size * 0.56 + spacing
+          : pitch;
   const limit = Math.ceil(s.width / (2 * pitch));
   for (let j = -Math.ceil(s.length / (2 * dy)); j * dy <= s.length / 2; j++) {
     for (let i = -limit; i <= limit; i++) {
@@ -78,6 +85,30 @@ export function texturePaths(s, rings) {
           return [x + radius * Math.cos(a), y + radius * Math.sin(a)];
         });
       switch (s.finish) {
+        case "Hex studs":
+          paths.push(polygon(6, size / Math.sqrt(3), Math.PI / 6));
+          break;
+        case "Snake skin": {
+          // Stagger compact scales with clipped shoulders and tapered tips.
+          const scale = [
+            [0, -1.08],
+            [0.2, -1],
+            [0.93, -0.36],
+            [1, -0.2],
+            [1, 0.2],
+            [0.93, 0.36],
+            [0.2, 1],
+            [0, 1.08],
+            [-0.2, 1],
+            [-0.93, 0.36],
+            [-1, 0.2],
+            [-1, -0.2],
+            [-0.93, -0.36],
+            [-0.2, -1],
+          ];
+          paths.push(scale.map(([u, v]) => [x + r * u, y + r * v]));
+          break;
+        }
         case "Honeycomb": {
           const radius = size / Math.sqrt(3);
           paths.push(
