@@ -110,13 +110,13 @@ function historyReducer(h, { type, patch }) {
     (patch.shape !== undefined && patch.shape !== now.shape) ||
     (patch.placement && patch.placement !== now.placement)
   ) {
-    patch = { ...patch, sections: null, sectionBase: null };
+    patch = { sections: null, sectionBase: null, ...patch };
     if (now.sectionBase && patch.width === undefined) {
       patch.width = now.sectionBase.width;
       patch.length = now.sectionBase.length;
     }
   }
-  if (patch.sections && !now.sections)
+  if (patch.sections && !patch.sectionBase && !now.sections)
     patch = { ...patch, sectionBase: { width: now.width, length: now.length } };
   if (patch.thickness !== undefined)
     patch = {
@@ -319,6 +319,8 @@ function App() {
     s = history.now;
 
   const side = s.placement !== "Center";
+  const estimates = adventure[s.shape - firstAdventure]?.estimates;
+  const padType = side ? "side" : "center";
   const segmented = !side && panels(s.shape).length > 1;
   const [scans, setScans] = useState(() =>
     JSON.parse(localStorage.getItem("padforge-scans") || "[]"),
@@ -618,6 +620,18 @@ function App() {
                                 ...curveDefaults,
                                 width: dimensions[0],
                                 length: dimensions[1],
+                                ...(estimates && {
+                                  otherPad: {
+                                    width: s.width,
+                                    length: s.length,
+                                    thickness: s.thickness,
+                                    textureHeight: s.textureHeight,
+                                    sections: s.sections,
+                                    sectionBase: s.sectionBase,
+                                  },
+                                  ...(s.otherPad ??
+                                    estimates[side ? "center" : "side"]),
+                                }),
                               }
                             : {}),
                         });
@@ -676,7 +690,10 @@ function App() {
                 your tank.
               </p>
               {adventure.map(
-                ({ name, reference, center, sides, color }, index) => {
+                (
+                  { name, reference, center, sides, color, estimates },
+                  index,
+                ) => {
                   const shape = firstAdventure + index;
                   return (
                     <button
@@ -684,7 +701,16 @@ function App() {
                       aria-pressed={s.shape === shape}
                       style={{ "--stripe": color }}
                       onClick={() =>
-                        change({ shape, color, finish: "Rubber grain" })
+                        change({
+                          shape,
+                          color,
+                          finish: "Rubber grain",
+                          ...(estimates &&
+                            s.shape !== shape && {
+                              ...estimates[padType],
+                              otherPad: null,
+                            }),
+                        })
                       }
                     >
                       <svg
@@ -697,7 +723,11 @@ function App() {
                       </svg>
                       <span>
                         {name}
-                        <small>{reference}</small>
+                        <small>
+                          {reference}
+                          {estimates &&
+                            ` · ${estimates[padType].width} × ${estimates[padType].length} mm est.`}
+                        </small>
                       </span>
                       {s.shape === shape && <span aria-hidden="true">✓</span>}
                     </button>
@@ -711,6 +741,34 @@ function App() {
                 </p>
               )}
             </div>
+            {estimates && (
+              <div className="credit">
+                Estimated fit only. Check your tank before printing. Adjust the{" "}
+                {side ? "grip" : "center pad"} below.
+                <div className="locations">
+                  <button
+                    onClick={() =>
+                      document
+                        .getElementById("dimensions")
+                        .scrollIntoView({ block: "start" })
+                    }
+                  >
+                    Edit dimensions
+                  </button>
+                  <button
+                    onClick={() =>
+                      change({
+                        ...estimates[padType],
+                        sections: null,
+                        sectionBase: null,
+                      })
+                    }
+                  >
+                    Reset estimates
+                  </button>
+                </div>
+              </div>
+            )}
             {segmented ? (
               <div style={{ marginTop: 16 }}>
                 <div className="locations" style={{ marginBottom: 8 }}>
@@ -865,7 +923,7 @@ function App() {
             </p>
           </article>
           <article>
-            <h2>
+            <h2 id="dimensions">
               Dimensions <small>mm</small>
             </h2>
             {[

@@ -40,6 +40,12 @@ The standard library includes **Sport**, **Touring**, **Classic**, **Shield**, *
 | Vector | [KTM 890 Adventure grips](https://endurrad.com/en/products/adesivi-serbatoio-per-ktm-890-adventure-2021-2022-71846) |
 | Delta | [CFMOTO 450MT knee grips](https://cfmotobenelux.com/en/product/450mt-tankpad/) |
 
+### Suzuki V-Strom 800DE
+
+Choose **Adventure series → Switchback**. The center pad starts at 110 × 140 × 3 mm with 0.6 mm relief. Left, Right, and Pair use 190 × 105 × 3 mm per grip with 0.8 mm relief. These are estimated starting sizes, not measured fitment. No tank curvature is inferred from the top view.
+
+Use **Edit dimensions** to change size and thickness, and **Surface texture & appearance** to change relief. Switching between center and side keeps their dimensions separately. **Reset estimates** restores the current location’s estimated dimensions and texture height, clearing individual section edits for that location.
+
 ### Center pads
 
 | Control | What it changes |

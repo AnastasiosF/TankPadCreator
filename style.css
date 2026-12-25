@@ -712,3 +712,14 @@ header #export, header #save {
     gap: 0;
   }
 }
+.adv button:has(small) {
+  height: auto;
+  min-height: 56px;
+  padding-block: 6px;
+}
+#dimensions {
+  scroll-margin-top: 20px;
+}
+.credit .locations {
+  margin-top: 10px;
+}

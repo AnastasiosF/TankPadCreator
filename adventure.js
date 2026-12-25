@@ -61,6 +61,11 @@ export const adventure = [
   {
     name: "Switchback",
     reference: "Suzuki V-Strom 800DE",
+    // Side width/length map to the editor’s Length/Height fields.
+    estimates: {
+      center: { width: 110, length: 140, thickness: 3, textureHeight: 0.6 },
+      side: { width: 190, length: 105, thickness: 3, textureHeight: 0.8 },
+    },
     color: "#ffca12",
     radius: 10,
     center: [
