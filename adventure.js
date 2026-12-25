@@ -8,10 +8,29 @@ const symmetric = (points) => [
     .filter(([x]) => x)
     .map(([x, y]) => [-x, y]),
 ];
+// Side width/length map to the editor’s Length/Height fields.
+// These are pad footprints, not tank measurements or curvature data.
+function padSizes(width, length, sideLength, height) {
+  return {
+    center: { width, length, thickness: 3, textureHeight: 0.6 },
+    side: {
+      width: sideLength,
+      length: height,
+      thickness: 3,
+      textureHeight: 0.8,
+    },
+  };
+}
+
 export const adventure = [
   {
     name: "Ridgeline",
     reference: "Honda Africa Twin",
+    estimates: padSizes(134, 230, 240, 90),
+    sizing: [
+      "Puig Route · 2018 CRF1000L",
+      "Zaddox Grip M · Africa Twin 1100 · combined upper and lower footprint",
+    ],
     color: "#eb3225",
     radius: 7,
     center: [
@@ -61,11 +80,8 @@ export const adventure = [
   {
     name: "Switchback",
     reference: "Suzuki V-Strom 800DE",
-    // Side width/length map to the editor’s Length/Height fields.
-    estimates: {
-      center: { width: 110, length: 140, thickness: 3, textureHeight: 0.6 },
-      side: { width: 190, length: 105, thickness: 3, textureHeight: 0.8 },
-    },
+    estimates: padSizes(110, 140, 190, 105),
+    sizing: ["Top-view estimate", "Top-view estimate"],
     color: "#ffca12",
     radius: 10,
     center: [
@@ -98,6 +114,8 @@ export const adventure = [
   {
     name: "Dune",
     reference: "Yamaha Ténéré 700",
+    estimates: padSizes(142, 218, 240, 90),
+    sizing: ["Eazi-Grip A", "Zaddox Grip M · cut-to-fit size"],
     color: "#2372ef",
     radius: 23,
     center: [
@@ -127,6 +145,8 @@ export const adventure = [
   {
     name: "Vector",
     reference: "KTM 890 Adventure",
+    estimates: padSizes(128, 213, 222, 120),
+    sizing: ["Puig Spirit · 2022", "Universal Stompgrip size"],
     color: "#ff8217",
     radius: 5,
     center: [
@@ -161,6 +181,8 @@ export const adventure = [
   {
     name: "Delta",
     reference: "CFMOTO 450MT",
+    estimates: padSizes(147, 221, 222, 100),
+    sizing: ["Eazi-Grip F", "Universal Moto Discovery size"],
     color: "#12bcb6",
     radius: 16,
     center: [

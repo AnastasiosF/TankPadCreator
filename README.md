@@ -40,9 +40,21 @@ The standard library includes **Sport**, **Touring**, **Classic**, **Shield**, *
 | Vector | [KTM 890 Adventure grips](https://endurrad.com/en/products/adesivi-serbatoio-per-ktm-890-adventure-2021-2022-71846) |
 | Delta | [CFMOTO 450MT knee grips](https://cfmotobenelux.com/en/product/450mt-tankpad/) |
 
-### Suzuki V-Strom 800DE
+### Adventure sizing references
 
-Choose **Adventure series → Switchback**. The center pad starts at 110 × 140 × 3 mm with 0.6 mm relief. Left, Right, and Pair use 190 × 105 × 3 mm per grip with 0.8 mm relief. These are estimated starting sizes, not measured fitment. No tank curvature is inferred from the top view.
+Select a template under **Adventure series**. All dimensions below are in millimeters. Center sizes are width × length. Side sizes are length × height for one side. These are starting footprints for original designs. They do not establish tank dimensions, curvature, or exact fit.
+
+| Template and bike | Center | One side |
+| --- | --- | --- |
+| Ridgeline · Honda Africa Twin | [134 × 230 · Puig Route, 2018 CRF1000L](https://puighitechparts.es/en/tuning-motos/tank-pads/route-tank-protector?bike=20973) | [240 × 90 · Zaddox Grip M, Africa Twin 1100](https://www.motea.uk/tank-traction-pad-grip-m-compatible-with-honda-africa-twin-1100-black-a246212-0) |
+| Switchback · Suzuki V-Strom 800DE | 110 × 140 · drawing estimate | 190 × 105 · estimate |
+| Dune · Yamaha Ténéré 700 | [142 × 218 · Eazi-Grip A](https://eazi-grip.com.au/eazi-grip-product-finder/yamaha/tenere-700) | [240 × 90 · Zaddox Grip M](https://www.motea-shop.com/en_us/tank-traction-pad-lateral-compatible-with-yamaha-tenere-700-zaddox-grip-m-black-214184-0) |
+| Vector · KTM 890 Adventure | [128 × 213 · Puig Spirit, 2022](https://puighitechparts.es/en/tuning-motos/tank-pads/spirit-tank-pads?bike=29660) | [222 × 120 · universal Stompgrip](https://www.4moto-shop.de/stompgrip-universal-s-2-pcs-ca-222-mm-x-120-mm.html?language=en) |
+| Delta · CFMOTO 450MT | [147 × 221 · Eazi-Grip F](https://eazi-grip.com.au/eazi-grip-product-finder/cfmoto/450mt) | [222 × 100 · universal Moto Discovery](https://moto-discovery.com/eshop/en/rubber-side-tank-pads-set-large-6727.html?___from_store=fr) |
+
+The Zaddox pads are cut-to-fit. Ridgeline uses the combined footprint of both pieces on one side and draws on two different Honda generations. KTM and CFMOTO side sizes use universal examples because model-specific dimensions were unavailable. Check a paper outline against your bike before printing.
+
+All five presets use the same nominal 3 mm thickness and 0.6 mm center or 0.8 mm side texture height. These are editable design choices. Raised details can increase total thickness.
 
 Use **Edit dimensions** to change size and thickness, and **Surface texture & appearance** to change relief. Switching between center and side keeps their dimensions separately. **Reset estimates** restores the current location’s estimated dimensions and texture height, clearing individual section edits for that location.
 

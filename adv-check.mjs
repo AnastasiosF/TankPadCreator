@@ -55,6 +55,37 @@ try {
     await p.getByRole("button", { name: placement, exact: true }).click();
     for (let i = 0; i < 5; i++) {
       await p.locator(".adv button").nth(i).click();
+      const center = placement === "Center";
+      const [width, length] = (
+        center
+          ? [
+              [134, 230],
+              [110, 140],
+              [142, 218],
+              [128, 213],
+              [147, 221],
+            ]
+          : [
+              [240, 90],
+              [190, 105],
+              [240, 90],
+              [222, 120],
+              [222, 100],
+            ]
+      )[i];
+      for (const [label, expected] of [
+        [center ? "Width" : "Length", width],
+        [center ? "Length" : "Height", length],
+        ["Thickness", 3],
+        ["Texture height", center ? 0.6 : 0.8],
+      ]) {
+        assert.equal(
+          Number(
+            await p.getByLabel(label + " number", { exact: true }).inputValue(),
+          ),
+          expected,
+        );
+      }
       await p.click("#export");
       const [dl] = await Promise.all([
         p.waitForEvent("download"),

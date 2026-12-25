@@ -743,8 +743,9 @@ function App() {
             </div>
             {estimates && (
               <div className="credit">
-                Estimated fit only. Check your tank before printing. Adjust the{" "}
-                {side ? "grip" : "center pad"} below.
+                Size reference ·{" "}
+                {adventure[s.shape - firstAdventure].sizing[side ? 1 : 0]}.{" "}
+                Estimated fit only. Check your tank before printing.
                 <div className="locations">
                   <button
                     onClick={() =>
@@ -931,7 +932,7 @@ function App() {
                 "width",
                 side ? "Length" : "Width",
                 Math.min(70, Math.floor(s.width)),
-                side ? 215 : 180,
+                side ? 300 : 180,
               ],
               [
                 "length",
