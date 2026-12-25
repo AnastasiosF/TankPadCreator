@@ -3,7 +3,7 @@ import { adventure, firstAdventure, tread } from "./adventure";
 import { layout, transformed } from "./artwork";
 import * as T from "three";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
-import wasm from "manifold-3d/manifold.wasm?url";
+import { library } from "./geometry";
 
 const mirror = (pts) => [
   ...pts,
@@ -472,10 +472,6 @@ export function build(s, reverse = false) {
   });
   return group;
 }
-
-const factory = (await import("manifold-3d")).default;
-const library = await factory({ locateFile: () => wasm });
-library.setup();
 
 // Union before bending so material boundaries share vertices and each
 // segment has a closed underside. Preserve face origins for preview colors.

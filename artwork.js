@@ -1,3 +1,4 @@
+import { library } from "./geometry";
 import { contours } from "d3-contour";
 import { textPaths, orient } from "./lettering";
 
@@ -23,17 +24,57 @@ export async function traceLogo(file) {
         ? a / 255
         : 1 - (r * 0.299 + g * 0.587 + b * 0.114) / 255;
     });
-    const polygons = contours().size([w, h]).thresholds([0.5])(mask)[0]
-      .coordinates;
-    const paths = polygons.flatMap((poly) =>
-      poly.map((p, i) => orient(p, i === 0)),
-    );
-    const count = paths.reduce((sum, p) => sum + p.length, 0);
-    if (count < 6 || mask.every((v) => v >= 0.5))
+    if (!mask.some((v) => v >= 0.5) || mask.every((v) => v >= 0.5))
       throw Error("Use a transparent background or a dark logo on white.");
-    if (count > 7500 || paths.length > 100)
-      throw Error("Too much detail. Choose a simpler logo.");
-    return { name: file.name, paths };
+    const trace = contours().size([w, h]).thresholds([0.5]);
+    let pixels = mask;
+    for (let pass = 0; pass <= 6; pass++) {
+      const paths = trace(pixels)[0].coordinates.flatMap((poly) =>
+        poly.map((p, i) => orient(p, i === 0)),
+      );
+      if (!paths.length) break;
+      const count = paths.reduce((sum, p) => sum + p.length, 0);
+      if (!pass && count <= 7500 && paths.length <= 100)
+        return { name: file.name, paths };
+      // Simplify complete regions together so holes retain their winding.
+      // Avoid feeding thousands of isolated noise specks to the solid kernel.
+      if (paths.length <= 512) {
+        const region = new library.CrossSection(paths);
+        try {
+          for (const tolerance of [0.2, 0.45, 0.8, 1.2]) {
+            const reduced = region.simplify(tolerance);
+            try {
+              const rings = reduced.toPolygons();
+              if (
+                rings.length &&
+                rings.length <= 256 &&
+                rings.reduce((n, r) => n + r.length, 0) <= 7500
+              )
+                return { name: file.name, paths: rings, simplified: true };
+            } finally {
+              reduced.delete();
+            }
+          }
+        } finally {
+          region.delete();
+        }
+      }
+      // Smooth the silhouette only when reducing contour points wasn't enough.
+      pixels = pixels.map((v, i) => {
+        const x = i % w;
+        return (
+          (4 * v +
+            (x ? pixels[i - 1] : v) +
+            (x + 1 < w ? pixels[i + 1] : v) +
+            (pixels[i - w] ?? v) +
+            (pixels[i + w] ?? v)) /
+          8
+        );
+      });
+    }
+    throw Error(
+      "Couldn’t isolate a printable logo. Try a high-contrast silhouette with a plain or transparent background.",
+    );
   } finally {
     URL.revokeObjectURL(url);
   }

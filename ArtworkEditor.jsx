@@ -187,6 +187,8 @@ export default function ArtworkEditor({ design: s, outlines, close, apply }) {
         </g>
       </svg>
       <p className="credit">
+        {s.logo?.simplified &&
+          "Logo simplified for printing. Check small details and cutouts. "}
         Drag to move. Use ↘ to resize and ↻ to rotate. Faded areas outside the
         pad are trimmed.
       </p>

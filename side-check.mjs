@@ -24,6 +24,28 @@ try {
     await dl.saveAs(path);
     return readFile(path);
   }
+  // This perforated logo exceeded the old 100-contour limit.
+  const holes = Array.from(
+    { length: 120 },
+    (_, i) =>
+      `<circle cx="${10 + 16 * (i % 12)}" cy="${10 + 16 * Math.floor(i / 12)}" r="4" fill="white"/>`,
+  ).join("");
+  await p.setInputFiles(".upload input", {
+    name: "perforated.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="196" height="164"><rect width="196" height="164"/>${holes}</svg>`,
+    ),
+  });
+  await p.getByText(/Logo simplified for printing/).waitFor();
+  await click("Apply artwork");
+  await p.click("#save");
+  const savedLogo = await p.evaluate(
+    () => JSON.parse(localStorage.padforge).logo,
+  );
+  assert.equal(savedLogo.paths.length, 121);
+  assert((await save("detailed-logo")).length > 84);
+  await click("Remove logo");
   await click("Pair");
   await p.fill("[name=labelText]", "ADV 890");
   await click("Apply");
