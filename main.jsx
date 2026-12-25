@@ -24,6 +24,7 @@ const palette = {
 import React, { useEffect, useRef, useState, useReducer } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  FolderOpen,
   Printer,
   Save,
   Download,
@@ -100,6 +101,8 @@ function restore() {
 }
 function historyReducer(h, { type, patch }) {
   const { past, now, future } = h;
+  if (type === "load")
+    return { past: [...past.slice(-79), now], now: patch, future: [] };
   if (type === "undo")
     return {
       past: past.slice(0, -1),
@@ -390,6 +393,12 @@ function App() {
       notice(error.message);
     }
   }
+  function loadSaved() {
+    if (!localStorage.getItem("padforge"))
+      return notice(t("No saved design in this browser."));
+    dispatch({ type: "load", patch: restore().now });
+    notice(t("Design loaded. Undo to return to your edits."));
+  }
   const save = () => {
     localStorage.setItem("padforge", JSON.stringify(s));
     notice(t("Design saved in this browser"));
@@ -520,6 +529,15 @@ function App() {
           aria-label={t("Export A4 PDF")}
         >
           <Printer /> PDF
+        </button>
+        <button
+          id="load"
+          onClick={loadSaved}
+          title={t("Load saved design")}
+          aria-label={t("Load saved design")}
+        >
+          <FolderOpen />
+          {t("Load")}
         </button>
         <button
           id="save"
@@ -1187,7 +1205,7 @@ function App() {
           </p>
           <p>
             {t(
-              "This shows the flat footprint before bending. It checks size and placement, not tank curvature or surface relief.",
+              "Blue-gray areas show the surface pattern at actual size. The flat template cannot show relief height or tank curvature.",
             )}
           </p>
         </Modal>

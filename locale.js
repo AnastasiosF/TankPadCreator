@@ -1,4 +1,10 @@
 const greek = {
+  Load: "Φόρτωση",
+  "Load saved design": "Φόρτωση αποθηκευμένου σχεδίου",
+  "Design loaded. Undo to return to your edits.":
+    "Το σχέδιο φορτώθηκε. Με την αναίρεση επιστρέφετε στις αλλαγές σας.",
+  "No saved design in this browser.":
+    "Δεν υπάρχει αποθηκευμένο σχέδιο σε αυτό το πρόγραμμα περιήγησης.",
   "Choose a tank STL up to 50 MB.": "Επιλέξτε STL ρεζερβουάρ έως 50 MB.",
   "Cannot read this STL. Check the file format.":
     "Αδύνατη η ανάγνωση του STL. Ελέγξτε τη μορφή του αρχείου.",
@@ -84,8 +90,8 @@ const greek = {
     ". Απενεργοποιήστε την προσαρμογή στη σελίδα και ελέγξτε την κλίμακα των 50 mm πριν κόψετε.",
   "Oversized outlines span sheets. Align the red crosses with 10 mm overlap.":
     "Τα μεγάλα σχέδια καλύπτουν πολλές σελίδες. Ευθυγραμμίστε τους κόκκινους σταυρούς με επικάλυψη 10 mm.",
-  "This shows the flat footprint before bending. It checks size and placement, not tank curvature or surface relief.":
-    "Το επίπεδο περίγραμμα πριν από την κάμψη επιτρέπει έλεγχο μεγέθους και θέσης. Η καμπυλότητα και το ανάγλυφο δεν αποτυπώνονται.",
+  "Blue-gray areas show the surface pattern at actual size. The flat template cannot show relief height or tank curvature.":
+    "Οι γκριζογάλανες περιοχές δείχνουν την υφή σε πραγματικό μέγεθος. Το επίπεδο πατρόν δεν δείχνει το ύψος του ανάγλυφου ή την καμπυλότητα.",
   "Scan name": "Όνομα σάρωσης",
   "Tank only · STL up to 50 MB": "Μόνο ρεζερβουάρ · STL έως 50 MB",
   "Use a full tank in millimeters, Z up and +Y toward the handlebars. Your scan supplies the geometry and stays in this browser.":

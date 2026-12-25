@@ -736,12 +736,12 @@ header #export, header #save {
 }
 header #language { padding-inline: 7px; font-size: 13px; }
 :lang(el) button {overflow-wrap: anywhere;}
-@media (max-width: 900px) {
-  header #save, header #fitPdf {font-size:0;gap:0;}
+@media (max-width: 1050px) {
+  header #load, header #save, header #fitPdf {font-size:0;gap:0;}
   header #export {font-size:0;gap:0;}
   header #export svg {display:block;}
 }
-@media (max-width: 420px) {
+@media (max-width: 490px) {
   header strong {font-size:0;}
   header strong img {display:block;width:24px;}
 }

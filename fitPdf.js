@@ -9,6 +9,13 @@ import {
   rectangle,
   clip,
   endPath,
+  moveTo,
+  lineTo,
+  closePath,
+  fill,
+  setFillingRgbColor,
+  translate,
+  scale,
 } from "pdf-lib";
 
 const mm = 72 / 25.4;
@@ -133,6 +140,29 @@ export async function fitPdf(s, footprint) {
           borderWidth: 0.22,
           borderColor: ink,
         });
+        // Batch dense vector paths without separating holes from their outer rings.
+        const relief = footprint.relief[index];
+        if (relief.length) {
+          page.pushOperators(
+            pushGraphicsState(),
+            translate(cx * mm, (h - cy) * mm),
+            scale(sign * mm, mm),
+            setFillingRgbColor(0.35, 0.42, 0.48),
+          );
+          let ops = [];
+          for (const ring of relief) {
+            for (let i = 0; i < ring.length; i++) {
+              const [x, y] = ring[i];
+              ops.push((i ? lineTo : moveTo)(+x.toFixed(4), +y.toFixed(4)));
+              if (ops.length >= 2048) {
+                page.pushOperators(...ops);
+                ops = [];
+              }
+            }
+            ops.push(closePath());
+          }
+          page.pushOperators(...ops, fill(), popGraphicsState());
+        }
         // Preserve counters in glyphs and logos. Engraving cuts through raised marks.
         for (const engraved of [false, true])
           for (const mark of marks)
@@ -150,6 +180,20 @@ export async function fitPdf(s, footprint) {
               line(x - 2, y, x + 2, y, red);
               line(x, y - 2, x, y + 2, red);
             }
+        }
+        if (s.finish !== "Matte" && s.textureHeight > 0) {
+          text(
+            t(s.finish) +
+              "   /   " +
+              t("Texture height") +
+              " " +
+              s.textureHeight +
+              " mm",
+            left,
+            h - 20.5,
+            8,
+            rgb(0.35, 0.42, 0.48),
+          );
         }
         text(
           el

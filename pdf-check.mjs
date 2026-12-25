@@ -33,10 +33,12 @@ try {
         page.node.Contents().lookup(0).getContents(),
       ).toString();
       const layers = stream.split("W\nn\n")[1].split("\nQ\nQ")[0].split("\nQ");
-      assert.equal(layers.length - 1, marks);
+      assert.equal(layers.length - 2, marks);
+      assert(layers[1].includes("0.35 0.42 0.48 rg"));
+      assert(layers[1].match(/ m\n/g).length > 20);
       if (marks === 2) {
-        assert(layers[1].includes("0.08 0.09 0.11 rg"));
-        assert(layers[2].includes("0.7 0.7 0.7 rg"));
+        assert(layers[2].includes("0.08 0.09 0.11 rg"));
+        assert(layers[3].includes("0.7 0.7 0.7 rg"));
       }
       const cut = stream.split("W\nn\n")[1]?.split("\nQ")[0];
       const mm = 72 / 25.4;
@@ -66,10 +68,24 @@ try {
   await check("center", 1);
   const button = (name) => p.getByRole("button", { name, exact: true }).click();
   await button("Connected");
+  await p.getByLabel("Surface finish").selectOption("Honeycomb");
   await check("bridge", 1);
   await button("Pair");
   await preset.click();
   await check("pair", 2);
+  await p.click("#save");
+  await button("Center");
+  await p.click("#load");
+  assert.equal(
+    await p.getByLabel("Length number", { exact: true }).inputValue(),
+    "190",
+  );
+  await p.click('[title="Undo"]');
+  assert.equal(
+    await p.getByLabel("Width number", { exact: true }).inputValue(),
+    "110",
+  );
+  await p.click("#load");
   await p.getByLabel("Length number", { exact: true }).fill("300");
   await p.keyboard.press("Enter");
   await check("tiles", 4);

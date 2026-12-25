@@ -507,6 +507,7 @@ export function printableMesh(group) {
     const base = keep(Manifold.union(body));
     // Base contact outline includes bridges and gaps, before tank projection.
     group.userData.marks = [];
+    group.userData.relief = [];
     group.userData.footprint = keep(base.slice(0.001)).toPolygons();
     const faceZ = s.text || s.logo ? s.thickness : (s.thickness * 4.6) / 5;
     // Slice after sizing each section. Keep a physical rim around the
@@ -561,6 +562,9 @@ export function printableMesh(group) {
       for (const cut of cuts) solid = keep(solid.subtract(cut));
     }
 
+    // Include the template's own raised ribs even with the Matte finish.
+    if (decorations.length && !s.text && !s.logo)
+      group.userData.relief = keep(solid.slice(faceZ + 0.01)).toPolygons();
     if (s.textureHeight > 0 && s.finish !== "Matte") {
       const z = faceZ;
       const faceSlice = keep(solid.slice(z - 0.01));
@@ -570,6 +574,9 @@ export function printableMesh(group) {
       const paths = texturePaths(s, inset.toPolygons());
       if (paths.length) {
         const pattern = keep(new library.CrossSection(paths));
+        group.userData.relief = group.userData.relief.concat(
+          pattern.toPolygons(),
+        );
         const texture = keep(pattern.extrude(s.textureHeight + 0.05));
         const placed = keep(texture.translate([0, 0, z - 0.05]));
         const relief = keep(placed.asOriginal());

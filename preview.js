@@ -258,6 +258,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
             ? base
             : new T.Mesh(base.geometry.clone(), base.material);
         mesh.userData.marks = flat.userData.marks;
+        mesh.userData.relief = flat.userData.relief;
         mesh.userData.missing = base.userData.missing;
         mesh.userData.original = base.userData.original;
         if (sign === -1 && (s.text || s.logo)) {
@@ -268,6 +269,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
           mesh.userData.missing = readable.userData.missing;
           mesh.userData.original = readable.userData.original;
           mesh.userData.marks = reversed.userData.marks;
+          mesh.userData.relief = reversed.userData.relief;
           dispose(reversed);
         }
         if (sign === -1) {
@@ -401,6 +403,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
     zoomBy: (v) => scale(zoom + v),
     footprint: () => ({
       outline: flat.userData.footprint,
+      relief: patches.map(({ mesh }) => mesh.userData.relief),
       marks: patches.map(({ mesh }) => mesh.userData.marks),
     }),
     outlines: () => flat.userData.outlines,
