@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { adventure, firstAdventure } from "./adventure";
 import ArtworkEditor from "./ArtworkEditor";
 import { traceLogo } from "./artwork";
@@ -1052,4 +1053,11 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <>
+    <App />
+    {import.meta.env.PROD && location.hostname === "tankpadcreator.vercel.app" && (
+      <Analytics />
+    )}
+  </>,
+);
