@@ -70,6 +70,19 @@ try {
     await p.getByLabel(label + " number").fill(value);
     await p.keyboard.press("Enter");
   }
+  // With artwork the face sits at 4 mm. Measure horizontal triangles
+  // on the texture tops, independently of the 0.6 mm artwork.
+  assert(levels(await save("default-texture")).get("4.500") > 100);
+  await setAmount("Texture height", "0.9");
+  const weave = await save("carbon");
+  assert(levels(weave).get("4.900") > 100);
+  await p.getByLabel("Surface finish").selectOption("Rubber grain");
+  const dots = await save("rubber");
+  assert(levels(dots).get("4.900") > 100 && !dots.equals(weave));
+  await p.getByLabel("Surface finish").selectOption("Matte");
+  assert(!levels(await save("smooth")).has("4.900"));
+  await p.getByLabel("Surface finish").selectOption("Carbon fiber");
+  await setAmount("Texture height", "0.5");
   await click("logo Engraved");
   await setAmount("logo Depth", "0.8");
   await setAmount("text Height", "1.2");

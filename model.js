@@ -1,3 +1,4 @@
+import { padFinish, texturePaths } from "./finishes";
 import { adventure, firstAdventure, tread } from "./adventure";
 import { layout, transformed } from "./artwork";
 import * as T from "three";
@@ -254,45 +255,10 @@ export function adjustSections(s, sections) {
   return { width, length, sections };
 }
 
-function surface(type) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const ctx = c.getContext("2d");
-  for (let x = 0; x < 256; x++)
-    for (let y = 0; y < 256; y++) {
-      const h = ((x >> 4) + (y >> 4)) % 2;
-      const v = h ? x : y,
-        u = h ? y : x;
-      const a =
-        type === "Carbon fiber"
-          ? 19 +
-            h * 24 +
-            22 * Math.sin((Math.PI * (u % 16)) / 16) +
-            10 * Math.sin(v * 1.6) +
-            Math.random() * 10
-          : 65 + Math.random() * (type === "Matte" ? 5 : 55);
-      ctx.fillStyle = "rgb(" + a + "," + (a + 2) + "," + (a + 5) + ")";
-      ctx.fillRect(x, y, 1, 1);
-    }
-  const map = new T.CanvasTexture(c);
-  map.wrapS = map.wrapT = T.RepeatWrapping;
-  map.repeat.setScalar(0.052);
-  map.rotation = 0.76;
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 8;
-  return map;
-}
 export function build(s, reverse = false) {
-  const group = new T.Group(),
-    map = surface(s.finish);
+  const group = new T.Group();
   const dark = new T.MeshStandardMaterial({ color: 0x191b1e, roughness: 0.48 });
-  const face = new T.MeshStandardMaterial({
-    map,
-    bumpMap: map,
-    bumpScale: 0.24,
-    roughness: 0.46,
-    metalness: 0.22,
-  });
+  const face = padFinish(s.finish);
   const accent = new T.MeshStandardMaterial({
     color: s.color,
     roughness: 0.38,
@@ -458,7 +424,7 @@ export function build(s, reverse = false) {
       }
     }
   }
-  group.userData = { design: s, reverse, accent, face };
+  group.userData = { design: s, reverse, accent, face, dark };
   const box = new T.Box3().setFromObject(group),
     size = box.getSize(new T.Vector3()),
     center = box.getCenter(new T.Vector3());
@@ -530,15 +496,15 @@ export function printableMesh(group) {
       if (!materials.includes(child.material)) materials.push(child.material);
       byId.set(part.originalID(), materials.indexOf(child.material));
     }
-    const { design: s, reverse, accent, face } = group.userData;
+    const { design: s, reverse, accent, face, dark } = group.userData;
     const base = Manifold.union(parts);
     parts.push(base);
     let solid = base;
+    const keep = (obj) => {
+      parts.push(obj);
+      return obj;
+    };
     if (s.text || s.logo) {
-      const keep = (obj) => {
-        parts.push(obj);
-        return obj;
-      };
       const top = keep(base.slice(s.thickness - 0.01));
       const cuts = [];
       const pieces = [base];
@@ -570,6 +536,24 @@ export function printableMesh(group) {
       for (const cut of cuts) solid = keep(solid.subtract(cut));
     }
 
+    if (s.textureHeight > 0 && s.finish !== "Matte") {
+      const z = s.text || s.logo ? s.thickness : (s.thickness * 4.6) / 5;
+      const faceSlice = keep(solid.slice(z - 0.01));
+      const raised = keep(solid.slice(z + 0.01));
+      const exposed = keep(faceSlice.subtract(raised));
+      const inset = keep(
+        exposed.offset(s.finish === "Carbon fiber" ? -2.55 : -1.95),
+      );
+      const paths = texturePaths(s, inset.toPolygons());
+      if (paths.length) {
+        const pattern = keep(new library.CrossSection(paths));
+        const texture = keep(pattern.extrude(s.textureHeight + 0.05));
+        const placed = keep(texture.translate([0, 0, z - 0.05]));
+        const relief = keep(placed.asOriginal());
+        byId.set(relief.originalID(), materials.indexOf(dark));
+        solid = keep(solid.add(relief));
+      }
+    }
     if (solid.status() !== "NoError") throw Error(solid.status());
     const refined = solid.refineToLength(2);
     parts.push(refined);

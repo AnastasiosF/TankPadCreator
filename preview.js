@@ -230,6 +230,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
       s.sections,
       s.color,
       s.finish,
+      s.textureHeight,
       s.placement,
       s.text,
       s.logo,

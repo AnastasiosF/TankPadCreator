@@ -70,7 +70,11 @@ Choose **Pair** to preview both grips together. For separate files, export **Lef
 | :---: | :---: |
 | ![Position artwork dialog with the logo selected beside ADV 700](docs/screenshots/artwork.png) | ![Export summary for the Dune pair with two raised elements](docs/screenshots/export.png) |
 
-**What prints?** The STL includes the pad shape, bridges, curvature, and raised or engraved geometry. Adding artwork replaces the default decorative tread. Remove both text and logo to restore it. Accent colors and the **Carbon fiber**, **Matte**, and **Rubber grain** finishes affect only the preview.
+**What prints?** The STL includes the pad shape, bridges, curvature, and raised or engraved geometry. Adding artwork replaces the decorative stripes or ribs. Accent colors affect only the preview.
+
+### Printable surface textures
+
+In **Surface texture & appearance**, choose **Carbon fiber** for a raised weave or **Rubber grain** for staggered grip dots. Set **Texture height** from 0 to 1.5 mm above the face (default 0.5 mm). Choose **Matte** or set the height to zero to omit the texture. The pattern follows the pad curvature, leaving clearance around artwork, edges, and ribs. Narrow areas may stay smooth. Check your slicer’s layer preview to confirm that the relief is large enough for your print settings.
 
 ## Tank fit
 
