@@ -20,7 +20,10 @@ function checkMesh(file, expected) {
     const z = [8, 20, 32].map((i) => file.readFloatLE(offset + i));
     if (Math.min(...z) === 0 && Math.max(...z) > 0) {
       // A vertical sidewall has a horizontal normal at the bed.
-      assert(Math.abs(file.readFloatLE(offset - 4)) < 0.001, "Rounded bottom edge");
+      assert(
+        Math.abs(file.readFloatLE(offset - 4)) < 0.001,
+        "Rounded bottom edge",
+      );
       baseWalls++;
     }
     const pts = [0, 12, 24].map((i) =>
@@ -87,6 +90,9 @@ try {
   }
   for (const name of ["Honeycomb", "Diamond", "Chevron"]) {
     await finish.selectOption(name);
+    if (name !== "Honeycomb")
+      assert.equal(await density.inputValue(), "Extra dense");
+    await density.selectOption("Standard");
     const standard = await triangles();
     await density.selectOption("Extra dense");
     const dense = await triangles();
@@ -103,6 +109,16 @@ try {
     await p.getByLabel("Pattern Spacing number").inputValue(),
     "1.3",
   );
+  assert.equal(await p.getByLabel("Pattern Size number").inputValue(), "7");
+  await density.selectOption("Dense");
+  await finish.selectOption("Matte");
+  await finish.selectOption("Rubber grain");
+  await p.click("#save");
+  await p.reload();
+  assert.equal(await density.inputValue(), "Dense");
+  await finish.selectOption("Chevron");
+  assert.equal(await density.inputValue(), "Dense");
+  await density.selectOption("Custom");
   assert.equal(await p.getByLabel("Pattern Size number").inputValue(), "7");
 } finally {
   await browser.close();

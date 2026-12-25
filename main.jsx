@@ -406,16 +406,37 @@ function App() {
   const settings = patternSettings(s);
   function setPattern(patch, done = true) {
     change(
-      { patterns: { ...s.patterns, [s.finish]: { ...settings, ...patch } } },
+      {
+        patterns: { ...s.patterns, [s.finish]: { ...settings, ...patch } },
+        customPatterns: {
+          ...s.customPatterns,
+          [s.finish]: { ...settings, ...patch },
+        },
+      },
       done,
     );
   }
-  const densityOptions = patterns[s.finish] && [
-    ["Sparse", patterns[s.finish][0] * 1.5, 2],
-    ["Standard", ...patterns[s.finish]],
-    ["Dense", Math.max(3, Math.round(patterns[s.finish][0] * 7) / 10), 0.4],
-    ["Extra dense", s.finish === "Rubber grain" ? 2 : 2.6, 0.3],
-  ];
+  function densityPresets(finish) {
+    const [size, spacing] = patterns[finish];
+    return [
+      ["Sparse", size * 1.5, 2],
+      ["Standard", size, spacing],
+      ["Dense", Math.max(3, Math.round(size * 7) / 10), 0.4],
+      ["Extra dense", finish === "Rubber grain" ? 2 : 2.6, 0.3],
+    ];
+  }
+  const densityOptions = patterns[s.finish] && densityPresets(s.finish);
+  function applyDensity(name) {
+    if (name === "Custom") return setPattern(s.customPatterns[s.finish]);
+    const next = {};
+    for (const finish of Object.keys(patterns)) {
+      const [, size, spacing] = densityPresets(finish).find(
+        ([label]) => label === name,
+      );
+      next[finish] = { size, spacing };
+    }
+    change({ patterns: next });
+  }
   const field = ([key, label, min, max, step]) => (
     <Field
       key={key}
@@ -950,17 +971,14 @@ function App() {
                           settings.spacing === spacing,
                       )?.[0] ?? "Custom"
                     }
-                    onChange={(e) => {
-                      const [, size, spacing] = densityOptions.find(
-                        ([name]) => name === e.target.value,
-                      );
-                      setPattern({ size, spacing });
-                    }}
+                    onChange={(e) => applyDensity(e.target.value)}
                   >
                     {densityOptions.map(([name]) => (
                       <option key={name}>{name}</option>
                     ))}
-                    <option disabled>Custom</option>
+                    <option disabled={!s.customPatterns?.[s.finish]}>
+                      Custom
+                    </option>
                   </select>
                 </label>
                 {["size", "spacing"].map((key) => (
@@ -983,8 +1001,9 @@ function App() {
                 ))}
                 {field(["textureHeight", "Texture height", 0, 1.5, 0.1])}
                 <p className="credit">
-                  All values in mm. Density presets adjust size and spacing.
-                  Large motifs may not fit narrow areas.
+                  All values in mm. Density presets apply to all finishes.
+                  Custom values are saved per finish. Large motifs may not fit
+                  narrow areas.
                 </p>
               </>
             )}

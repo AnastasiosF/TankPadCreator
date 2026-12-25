@@ -286,7 +286,7 @@ export function build(s, reverse = false) {
     }
     const child = new T.Mesh(geo, mat);
     child.userData.section = section;
-    child.userData.outline = rounded(pts, r).getPoints(5);
+    child.userData.decoration = z > 0 && mat !== face;
     group.add(child);
   };
   function decorate(side, cy) {
@@ -429,15 +429,15 @@ export function build(s, reverse = false) {
       const { sx, sy, offset } = rows[child.userData.section];
       child.geometry.scale(sx, sy, 1);
       child.geometry.translate(0, offset, 0);
-      for (const p of child.userData.outline) {
-        p.x *= sx;
-        p.y = p.y * sy + offset;
-      }
     }
   }
   group.userData = { design: s, reverse, accent, face, dark };
-  const box = new T.Box3().setFromObject(group),
-    size = box.getSize(new T.Vector3()),
+  // Overhanging artwork must never change the pad's physical dimensions.
+  const box = new T.Box3();
+  for (const child of group.children) {
+    if (!child.userData.decoration) box.expandByObject(child);
+  }
+  const size = box.getSize(new T.Vector3()),
     center = box.getCenter(new T.Vector3());
   // Add the spine before the solid union and surface projection. Its underside
   // is flush with the panels and its width is independent of pad scaling.
@@ -462,14 +462,6 @@ export function build(s, reverse = false) {
       dark,
     );
   }
-  group.userData.outlines = group.children
-    .filter((m) => m.material === face)
-    .map((m) =>
-      m.userData.outline.map((p) => [
-        ((p.x - center.x) * s.width) / size.x,
-        ((center.y - p.y) * s.length) / size.y,
-      ]),
-    );
   group.children.forEach((m) => {
     m.geometry.translate(-center.x, -center.y, 0);
     m.geometry.scale(
@@ -493,6 +485,13 @@ export function printableMesh(group) {
   const { Mesh, Manifold } = library,
     parts = [];
   try {
+    const { design: s, reverse, accent, dark } = group.userData;
+    const keep = (obj) => {
+      parts.push(obj);
+      return obj;
+    };
+    const body = [],
+      decorations = [];
     for (const child of group.children) {
       const a = child.geometry.attributes.position;
       const mesh = new Mesh({
@@ -501,22 +500,37 @@ export function printableMesh(group) {
         triVerts: Uint32Array.from({ length: a.count }, (_, i) => i),
       });
       const raw = new Manifold(mesh.merge());
-      const part = raw.asOriginal();
+      const part = keep(raw.asOriginal());
       raw.delete();
-      parts.push(part);
       if (!materials.includes(child.material)) materials.push(child.material);
-      byId.set(part.originalID(), materials.indexOf(child.material));
+      const index = materials.indexOf(child.material);
+      byId.set(part.originalID(), index);
+      if (child.userData.decoration) decorations.push({ part, index });
+      else body.push(part);
     }
-    const { design: s, reverse, accent, face, dark } = group.userData;
-    const base = Manifold.union(parts);
-    parts.push(base);
+    const base = keep(Manifold.union(body));
+    const faceZ = s.text || s.logo ? s.thickness : (s.thickness * 4.6) / 5;
+    // Slice after sizing each section. Keep a physical rim around the
+    // printable face, including along panel gaps and rounded corners.
+    const surface = keep(base.slice(faceZ - 0.001));
+    const top = keep(surface.offset(-0.75));
+    group.userData.outlines = top
+      .toPolygons()
+      .map((ring) => ring.map(([x, y]) => [x, -y]));
     let solid = base;
-    const keep = (obj) => {
-      parts.push(obj);
-      return obj;
-    };
+    if (decorations.length) {
+      const mask = keep(top.extrude(s.thickness + 1));
+      const pieces = [base];
+      for (const { part, index } of decorations) {
+        const clipped = keep(part.intersect(mask));
+        if (clipped.isEmpty()) continue;
+        const detail = keep(clipped.asOriginal());
+        byId.set(detail.originalID(), index);
+        pieces.push(detail);
+      }
+      solid = keep(Manifold.union(pieces));
+    }
     if (s.text || s.logo) {
-      const top = keep(base.slice(s.thickness - 0.01));
       const cuts = [];
       const pieces = [base];
       if (!materials.includes(accent)) materials.push(accent);
@@ -548,7 +562,7 @@ export function printableMesh(group) {
     }
 
     if (s.textureHeight > 0 && s.finish !== "Matte") {
-      const z = s.text || s.logo ? s.thickness : (s.thickness * 4.6) / 5;
+      const z = faceZ;
       const faceSlice = keep(solid.slice(z - 0.01));
       const raised = keep(solid.slice(z + 0.01));
       const exposed = keep(faceSlice.subtract(raised));
