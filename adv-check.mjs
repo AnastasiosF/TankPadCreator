@@ -15,7 +15,14 @@ function checkMesh(file, expected) {
     return v;
   }
   assert.equal(file.length, 84 + 50 * file.readUInt32LE(80));
+  let baseWalls = 0;
   for (let offset = 96; offset < file.length; offset += 50) {
+    const z = [8, 20, 32].map((i) => file.readFloatLE(offset + i));
+    if (Math.min(...z) === 0 && Math.max(...z) > 0) {
+      // A vertical sidewall has a horizontal normal at the bed.
+      assert(Math.abs(file.readFloatLE(offset - 4)) < 0.001, "Rounded bottom edge");
+      baseWalls++;
+    }
     const pts = [0, 12, 24].map((i) =>
       file.toString("hex", offset + i, offset + i + 12),
     );
@@ -27,6 +34,7 @@ function checkMesh(file, expected) {
       edges.set(edge, (edges.get(edge) || 0) + 1);
     }
   }
+  assert(baseWalls > 0);
   assert.deepEqual(new Set(edges.values()), new Set([2]));
   assert.equal(new Set([...parent.keys()].map(root)).size, expected);
 }

@@ -272,7 +272,18 @@ export function build(s, reverse = false) {
       bevelThickness: b,
       curveSegments: 5,
     });
-    geo.translate(0, 0, z + b);
+    if (z === 0) {
+      // ExtrudeGeometry bevels both ends. Flatten the lower rings onto the
+      // widest footprint before bending, leaving the upper bevel intact.
+      const positions = geo.attributes.position;
+      for (let i = 0; i < positions.count; i++) {
+        const height = positions.getZ(i);
+        positions.setZ(i, height <= 0 ? 0 : height + b);
+      }
+      geo.computeVertexNormals();
+    } else {
+      geo.translate(0, 0, z + b);
+    }
     const child = new T.Mesh(geo, mat);
     child.userData.section = section;
     child.userData.outline = rounded(pts, r).getPoints(5);
