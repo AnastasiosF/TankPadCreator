@@ -378,7 +378,7 @@ dialog .primary {
     border: 0;
     gap: 3px;
   }
-  strong svg {
+  strong img {
     width: 25px;
   }
   header button {
@@ -675,10 +675,10 @@ dialog input[type="file"] {
 }
 @media (max-width: 430px) {
   header strong {
-    font-size: clamp(16px, 5vw, 21px);
+    font-size: clamp(14px, 4.6vw, 20px);
   }
-  header strong svg {
-    display: none;
+  header strong img {
+    width: 18px;
   }
   header {
     gap: 4px;

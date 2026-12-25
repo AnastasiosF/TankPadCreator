@@ -1,4 +1,4 @@
-# TankPadCreator
+# <img src="public/logo.svg" width="37" alt=""> TankPadCreator
 
 React and Vite tank pad designer with local STL export. Run `npm ci` and `npm run dev`. Use `npm run build` for production. For browser tests install Chromium with `npx playwright install chromium`, start the dev server and run `npm test`.
 

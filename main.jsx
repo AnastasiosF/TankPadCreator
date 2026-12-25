@@ -426,12 +426,7 @@ function App() {
     <>
       <header>
         <strong>
-          <svg width="37" height="32" viewBox="0 0 37 32">
-            <path
-              fill="#ed3828"
-              d="M12 2H37L33 9H9ZM8 12H29L25 19H5ZM4 22H14L10 30H0Z"
-            />
-          </svg>
+          <img src="/logo.svg" width="37" height="32" alt="" />
           TankPadCreator
         </strong>
         <button id="titleBtn" onClick={() => open("name")}>
