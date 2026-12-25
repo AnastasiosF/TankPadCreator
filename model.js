@@ -1,4 +1,4 @@
-import { padFinish, texturePaths } from "./finishes";
+import { padFinish, texturePaths, textureInset } from "./finishes";
 import { adventure, firstAdventure, tread } from "./adventure";
 import { layout, transformed } from "./artwork";
 import * as T from "three";
@@ -541,9 +541,7 @@ export function printableMesh(group) {
       const faceSlice = keep(solid.slice(z - 0.01));
       const raised = keep(solid.slice(z + 0.01));
       const exposed = keep(faceSlice.subtract(raised));
-      const inset = keep(
-        exposed.offset(s.finish === "Carbon fiber" ? -2.55 : -1.95),
-      );
+      const inset = keep(exposed.offset(-textureInset(s)));
       const paths = texturePaths(s, inset.toPolygons());
       if (paths.length) {
         const pattern = keep(new library.CrossSection(paths));

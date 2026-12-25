@@ -74,7 +74,11 @@ Choose **Pair** to preview both grips together. For separate files, export **Lef
 
 ### Printable surface textures
 
-In **Surface texture & appearance**, choose **Carbon fiber** for a raised weave or **Rubber grain** for staggered grip dots. Set **Texture height** from 0 to 1.5 mm above the face (default 0.5 mm). Choose **Matte** or set the height to zero to omit the texture. The pattern follows the pad curvature, leaving clearance around artwork, edges, and ribs. Narrow areas may stay smooth. Check your slicer’s layer preview to confirm that the relief is large enough for your print settings.
+In **Surface texture & appearance**, choose **Carbon fiber** for a raised weave, **Rubber grain** for grip dots, **Honeycomb** for open hexagons, **Diamond** for angular studs, or **Chevron** for V-shaped ribs.
+
+**Pattern density** offers Sparse, Standard, Dense, and Extra dense presets. Each sets the motif size and spacing in millimeters. Adjust either value for a custom pattern. The editor remembers these values separately for each finish. Smaller motifs and narrower gaps fit more elements on the pad and can increase export time and file size.
+
+Set **Texture height** from 0 to 1.5 mm above the face (default 0.5 mm). Choose **Matte** or set the height to zero to omit the texture. The pattern follows the pad curvature, leaving clearance around artwork, edges, and ribs. Narrow areas may stay smooth. Check your slicer’s layer preview to confirm that the relief is large enough for your print settings.
 
 ## Tank fit
 

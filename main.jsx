@@ -1,3 +1,4 @@
+import { patterns, patternSettings } from "./finishes";
 import { Analytics } from "@vercel/analytics/react";
 import { adventure, firstAdventure } from "./adventure";
 import ArtworkEditor from "./ArtworkEditor";
@@ -75,6 +76,7 @@ const initial = {
   color: palette["Racing red"],
   finish: "Carbon fiber",
   textureHeight: 0.5,
+  patterns: {},
   ...origin,
 };
 function restore() {
@@ -401,6 +403,19 @@ function App() {
       setBusy(false);
     }
   }
+  const settings = patternSettings(s);
+  function setPattern(patch, done = true) {
+    change(
+      { patterns: { ...s.patterns, [s.finish]: { ...settings, ...patch } } },
+      done,
+    );
+  }
+  const densityOptions = patterns[s.finish] && [
+    ["Sparse", patterns[s.finish][0] * 1.5, 2],
+    ["Standard", ...patterns[s.finish]],
+    ["Dense", Math.max(3, Math.round(patterns[s.finish][0] * 7) / 10), 0.4],
+    ["Extra dense", s.finish === "Rubber grain" ? 2 : 2.6, 0.3],
+  ];
   const field = ([key, label, min, max, step]) => (
     <Field
       key={key}
@@ -917,13 +932,62 @@ function App() {
                 value={s.finish}
                 onChange={(e) => change({ finish: e.target.value })}
               >
-                <option>Carbon fiber</option>
+                {Object.keys(patterns).map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
                 <option>Matte</option>
-                <option>Rubber grain</option>
               </select>
             </label>
-            {s.finish !== "Matte" &&
-              field(["textureHeight", "Texture height", 0, 1.5, 0.1])}
+            {densityOptions && (
+              <>
+                <label>
+                  Pattern density
+                  <select
+                    value={
+                      densityOptions.find(
+                        ([, size, spacing]) =>
+                          settings.size === size &&
+                          settings.spacing === spacing,
+                      )?.[0] ?? "Custom"
+                    }
+                    onChange={(e) => {
+                      const [, size, spacing] = densityOptions.find(
+                        ([name]) => name === e.target.value,
+                      );
+                      setPattern({ size, spacing });
+                    }}
+                  >
+                    {densityOptions.map(([name]) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                    <option disabled>Custom</option>
+                  </select>
+                </label>
+                {["size", "spacing"].map((key) => (
+                  <Field
+                    key={s.finish + key}
+                    prefix="Pattern "
+                    label={key === "size" ? "Size" : "Spacing"}
+                    min={
+                      key === "size"
+                        ? s.finish === "Rubber grain"
+                          ? 2
+                          : 2.6
+                        : 0.3
+                    }
+                    max={key === "size" ? 16 : 8}
+                    step={0.1}
+                    value={settings[key]}
+                    change={(v, done) => setPattern({ [key]: v }, done)}
+                  />
+                ))}
+                {field(["textureHeight", "Texture height", 0, 1.5, 0.1])}
+                <p className="credit">
+                  All values in mm. Density presets adjust size and spacing.
+                  Large motifs may not fit narrow areas.
+                </p>
+              </>
+            )}
             <p className="credit">
               {s.finish === "Matte" || !s.textureHeight
                 ? "Smooth face. No added texture."
@@ -1049,7 +1113,8 @@ function App() {
           <p>
             {s.finish !== "Matte" && s.textureHeight > 0 && (
               <>
-                {s.finish} · Raised texture {s.textureHeight} mm above the
+                {s.finish} · {settings.size} mm size · {settings.spacing} mm
+                spacing · Raised texture {s.textureHeight} mm above the
                 face.{" "}
               </>
             )}

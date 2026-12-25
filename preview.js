@@ -231,6 +231,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
       s.color,
       s.finish,
       s.textureHeight,
+      s.patterns,
       s.placement,
       s.text,
       s.logo,

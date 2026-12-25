@@ -56,6 +56,46 @@ try {
       console.log(placement, i);
     }
   }
+  await p.getByRole("button", { name: "Center", exact: true }).click();
+  await p.getByRole("button", { name: "Shield", exact: true }).click();
+  const number = async (label, value) => {
+    const input = p.getByLabel(label + " number", { exact: true });
+    await input.fill(String(value));
+    await input.press("Enter");
+  };
+  await number("Width", 70);
+  await number("Length", 110);
+  const finish = p.getByLabel("Surface finish");
+  const density = p.getByLabel("Pattern density");
+  async function triangles() {
+    await p.click("#export");
+    const [dl] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click("#confirm"),
+    ]);
+    const file = await readFile(await dl.path());
+    checkMesh(file, 1);
+    return file.readUInt32LE(80);
+  }
+  for (const name of ["Honeycomb", "Diamond", "Chevron"]) {
+    await finish.selectOption(name);
+    const standard = await triangles();
+    await density.selectOption("Extra dense");
+    const dense = await triangles();
+    assert(dense > standard, name);
+    console.log(name, standard, dense);
+  }
+  await number("Pattern Size", 7);
+  await number("Pattern Spacing", 1.3);
+  await finish.selectOption("Diamond");
+  assert.equal(await density.inputValue(), "Extra dense");
+  await finish.selectOption("Chevron");
+  assert.equal(await density.inputValue(), "Custom");
+  assert.equal(
+    await p.getByLabel("Pattern Spacing number").inputValue(),
+    "1.3",
+  );
+  assert.equal(await p.getByLabel("Pattern Size number").inputValue(), "7");
 } finally {
   await browser.close();
 }
