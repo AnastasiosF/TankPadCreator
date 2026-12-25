@@ -1,3 +1,10 @@
+import {
+  DesignLibrary,
+  readLibrary,
+  storeLibrary,
+  thumbnail as makeThumbnail,
+  nameTaken,
+} from "./DesignLibrary";
 import { t, language, switchLanguage } from "./locale";
 import { patterns, patternSettings } from "./finishes";
 import { Analytics } from "@vercel/analytics/react";
@@ -83,7 +90,7 @@ const initial = {
   ...origin,
 };
 function restore() {
-  const saved = JSON.parse(localStorage.getItem("padforge") || "null");
+  const saved = readLibrary()[0]?.design;
   if (saved) {
     const scans = JSON.parse(localStorage.getItem("padforge-scans") || "[]");
     saved.scanId ??= scans.find((scan) => scan.name === saved.bike)?.id ?? null;
@@ -101,6 +108,7 @@ function restore() {
 }
 function historyReducer(h, { type, patch }) {
   const { past, now, future } = h;
+  if (type === "identity") return { ...h, now: { ...now, ...patch } };
   if (type === "load")
     return { past: [...past.slice(-79), now], now: patch, future: [] };
   if (type === "undo")
@@ -376,6 +384,16 @@ function App() {
   useEffect(() => {
     preview.current.update(s, spec);
   }, [s]);
+  // Capture the previous single-save format once, after its first render.
+  useEffect(() => {
+    if (s.libraryId === "legacy" && !readLibrary()[0]?.image) {
+      try {
+        storeLibrary([{ design: s, image: snapshot() }]);
+      } catch {
+        notice(t("Browser storage full. Delete a saved design to free space."));
+      }
+    }
+  }, []);
   useEffect(() => {
     switchView(spec ? "Tank" : "Pad");
   }, [spec]);
@@ -393,16 +411,31 @@ function App() {
       notice(error.message);
     }
   }
-  function loadSaved() {
-    if (!localStorage.getItem("padforge"))
-      return notice(t("No saved design in this browser."));
-    dispatch({ type: "load", patch: restore().now });
+  const snapshot = () => makeThumbnail(s, preview.current.footprint());
+  const identity = (patch) => dispatch({ type: "identity", patch });
+  function loadSaved(design) {
+    dispatch({ type: "load", patch: { ...initial, ...design } });
+    close();
     notice(t("Design loaded. Undo to return to your edits."));
   }
-  const save = () => {
-    localStorage.setItem("padforge", JSON.stringify(s));
+  function save() {
+    const entries = readLibrary();
+    const libraryId = s.libraryId ?? crypto.randomUUID();
+    if (nameTaken(entries, s.name, libraryId)) return open("saveAs");
+    const entry = { design: { ...s, libraryId }, image: snapshot() };
+    try {
+      storeLibrary([
+        entry,
+        ...entries.filter((item) => item.design.libraryId !== libraryId),
+      ]);
+    } catch {
+      return notice(
+        t("Browser storage full. Delete a saved design to free space."),
+      );
+    }
+    identity({ libraryId });
     notice(t("Design saved in this browser"));
-  };
+  }
   async function download(pdf = false) {
     setBusy(true);
     try {
@@ -532,12 +565,12 @@ function App() {
         </button>
         <button
           id="load"
-          onClick={loadSaved}
-          title={t("Load saved design")}
-          aria-label={t("Load saved design")}
+          onClick={() => open("library")}
+          title={t("Design library")}
+          aria-label={t("Design library")}
         >
           <FolderOpen />
-          {t("Load")}
+          {t("Library")}
         </button>
         <button
           id="save"
@@ -1177,6 +1210,16 @@ function App() {
           </article>
         </aside>
       </main>
+      {(modal === "library" || modal === "saveAs") && (
+        <DesignLibrary
+          conflict={modal === "saveAs"}
+          current={s}
+          snapshot={snapshot}
+          load={loadSaved}
+          rename={identity}
+          close={close}
+        />
+      )}
       {modal === "pdf" && (
         <Modal
           title={t("A4 fit template")}

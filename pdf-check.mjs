@@ -76,6 +76,7 @@ try {
   await p.click("#save");
   await button("Center");
   await p.click("#load");
+  await button("Load");
   assert.equal(
     await p.getByLabel("Length number", { exact: true }).inputValue(),
     "190",
@@ -86,6 +87,7 @@ try {
     "110",
   );
   await p.click("#load");
+  await button("Load");
   await p.getByLabel("Length number", { exact: true }).fill("300");
   await p.keyboard.press("Enter");
   await check("tiles", 4);

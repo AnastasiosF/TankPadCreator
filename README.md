@@ -29,7 +29,7 @@ Use **EL** or **EN** in the header to switch languages without losing edits. The
 4. **Set dimensions.** Scroll to **Dimensions** and enter measurements in millimeters using the sliders or number fields. Center pads use width and length. Side grips use length and height. Thickness ranges from 2 to 8 mm.
 5. **Check the surface.** Leave both curvature values at zero for a flat print, or follow [Tank fit](#tank-fit) for a curved pad.
 6. **Check the fit.** Choose **PDF → Download PDF** and print on A4 at **100% / Actual size** with **Fit to page** off. Check the 50 mm ruler. Align red crosses on oversized templates with 10 mm of overlap, then cut along the black outline. **Pair** gives you mirrored grips on separate pages. Text and logos follow the same size, rotation, position and clipping as the STL. Blue-gray areas show the actual texture pattern. Black artwork is raised and gray artwork is engraved. The template shows the flat footprint before bending, so use it to check coverage and placement only.
-7. **Save and export.** Click **Save** to replace the last saved design in this browser. It opens automatically on your next visit. Choose **Load** to restore it at any time and **Undo** to recover unsaved edits after loading. Click **Export STL**, review the summary, then choose **Download STL**.
+7. **Save and export.** Click **Save** to update the current design. Use **Library → Save as** to keep a named version without overwriting the original. Click **Export STL**, review the summary, then choose **Download STL**.
 
 **Navigate the preview** — Drag to orbit and scroll to zoom. Switch between **Pad** and **Top**, use the zoom buttons or **Fit to view**, and expand the preview for a closer look. Use **Undo**, **Redo**, or **Reset design** to revise your work.
 
@@ -122,7 +122,7 @@ Under **Tank surface**, select **Manual curvature**. Measure how far the tank su
 
 - The export summary lists dimensions **before bending**. Raised artwork adds to the listed thickness.
 - Open the STL in your slicer using millimeters. Check the piece count, orientation, supports, and relief detail. Split separate pieces in the slicer if needed.
-- **Save** stores the latest editable design in the current browser profile. Saving again replaces it. Imported scans also stay in that browser. Clearing site data can remove both. Keep your original scan and artwork files.
+- **Library** shows thumbnails, placement and dimensions. Choose **Load** to edit a saved design and **Undo** to recover your previous edits. Rename, duplicate or delete a saved entry using its card. Deletion requires confirmation and leaves the current editor open. The most recently saved or loaded design opens on your next visit. The library uses local browser storage. Imported scans also stay in that browser. Clearing site data can remove both. Keep your original scan and artwork files.
 
 ## Local development
 

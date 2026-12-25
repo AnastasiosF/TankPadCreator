@@ -1,4 +1,19 @@
 const greek = {
+  Library: "Βιβλιοθήκη",
+  "Design library": "Βιβλιοθήκη σχεδίων",
+  "Save as": "Αποθήκευση ως",
+  "Design name": "Όνομα σχεδίου",
+  "Saved in this browser only. Save as creates a new design from the editor.":
+    "Τα σχέδια αποθηκεύονται μόνο σε αυτό το πρόγραμμα περιήγησης. Με την «Αποθήκευση ως» δημιουργείτε νέο σχέδιο από την τρέχουσα εργασία.",
+  "Permanently delete this saved design?":
+    "Να διαγραφεί οριστικά το αποθηκευμένο σχέδιο;",
+  "Browser storage full. Delete a saved design to free space.":
+    "Ο τοπικός χώρος είναι πλήρης. Διαγράψτε ένα αποθηκευμένο σχέδιο για να ελευθερώσετε χώρο.",
+  "Enter a unique design name.": "Δώστε ένα μοναδικό όνομα σχεδίου.",
+  Duplicate: "Δημιουργία αντιγράφου",
+  Delete: "Διαγραφή",
+  Copy: "Αντίγραφο",
+
   Load: "Φόρτωση",
   "Load saved design": "Φόρτωση αποθηκευμένου σχεδίου",
   "Design loaded. Undo to return to your edits.":

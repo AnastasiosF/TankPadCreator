@@ -745,3 +745,19 @@ header #language { padding-inline: 7px; font-size: 13px; }
   header strong {font-size:0;}
   header strong img {display:block;width:24px;}
 }
+dialog.library {width:min(720px,95vw);max-height:88dvh;padding:20px;}
+.library p {line-height:1.55;color:#555d69;}
+.library [role=alert] {color:#b52118;}
+.library h3,.library b {overflow-wrap:anywhere;}
+.library form {max-width:440px;margin:20px auto;}
+.design-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:18px;}
+.design-grid section {position:static;border:1px solid var(--border);border-radius:12px;padding:12px;background:white;min-width:0;}
+.design-grid img {display:block;width:100%;height:150px;object-fit:contain;background:#eef0f3;border-radius:7px;}
+.design-grid h3 {margin:12px 0 4px;font-size:15px;}
+.design-grid small {color:#616774;}
+.library-actions {display:flex;gap:6px;margin-top:12px;}
+.library-actions button {padding:0 9px;min-width:36px;height:38px;}
+.library-actions button:first-child {flex:1;}
+.library-actions .primary {width:auto;}
+.library-actions svg {width:16px;}
+.design-grid button:last-child {color:#bb3021;}

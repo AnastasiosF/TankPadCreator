@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node check.mjs && node side-check.mjs && node adv-check.mjs && node pdf-check.mjs",
+    "test": "node check.mjs && node side-check.mjs && node adv-check.mjs && node pdf-check.mjs && node library-check.mjs",
     "dev": "vite",
     "build": "vite build"
   },

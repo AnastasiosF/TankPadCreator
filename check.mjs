@@ -80,7 +80,11 @@ try {
   await p.keyboard.press("Enter");
   await p.click('button[title="Blue"]');
   await p.click("#save");
-  console.log(await p.evaluate(() => localStorage.padforge));
+  console.log(
+    await p.evaluate(
+      () => JSON.parse(localStorage.padforge).designs[0].design.name,
+    ),
+  );
   await p.reload();
   await p.waitForSelector("#viewer canvas");
   if ((await p.inputValue('input[aria-label="Width number"]')) !== "143")

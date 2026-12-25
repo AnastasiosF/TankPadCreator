@@ -41,7 +41,7 @@ try {
   await click("Apply artwork");
   await p.click("#save");
   const savedLogo = await p.evaluate(
-    () => JSON.parse(localStorage.padforge).logo,
+    () => JSON.parse(localStorage.padforge).designs[0].design.logo,
   );
   assert.equal(savedLogo.paths.length, 121);
   assert((await save("detailed-logo")).length > 84);
