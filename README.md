@@ -11,3 +11,7 @@ The Adventure series contains original shapes inspired by commercial products. M
 | Dune | [Yamaha Ténéré 700 rubber tank pad](https://shop.yamaha-motor.com.au/product/off-road/adventure/tenere-700/bw3-ftpad-00) |
 | Vector | [KTM 890 Adventure grips](https://endurrad.com/en/products/adesivi-serbatoio-per-ktm-890-adventure-2021-2022-71846) |
 | Delta | [CFMOTO 450MT knee grips](https://cfmotobenelux.com/en/product/450mt-tankpad/) |
+
+## Deployment
+
+Vercel builds pushes to `main` and publishes successful builds to [TankPadCreator](https://tankpadcreator.vercel.app).
