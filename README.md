@@ -4,7 +4,7 @@
 <h1 align="center">TankPadCreator</h1>
 <p align="center">Design motorcycle tank pads and knee grips in 3D, then export printable STL files.</p>
 <p align="center">
-  <a href="https://tankpadcreator.vercel.app/"><strong>Open the designer</strong></a> ·
+  <a href="https://tankpadcreator.vercel.app/builder"><strong>Open the designer</strong></a> ·
   <a href="#first-design">First design</a> ·
   <a href="#tank-fit">Tank fit</a> ·
   <a href="#local-development">Local development</a>
@@ -22,6 +22,8 @@ Use **EL** or **EN** in the header to switch languages without losing edits. The
 Επιλέξτε **EL** για ελληνικά. Για έλεγχο εφαρμογής, πατήστε **PDF → Λήψη PDF** και εκτυπώστε σε A4 στο **100%**. Μετρήστε την κλίμακα των 50 mm πριν κόψετε.
 
 ## First design
+
+Choose **Start designing** on the welcome page or bookmark [/builder](https://tankpadcreator.vercel.app/builder). The logo returns to the welcome page. Save your design before refreshing or closing the tab.
 
 1. **Name the design.** Click the pencil next to **Untitled design**. The name becomes part of the downloaded filename.
 2. **Choose a motorcycle and location.** Pick your bike in **Motorcycle** or keep **Universal shapes**. Select **Center** for a tank protector, **Left** or **Right** for a single knee grip, or **Pair** for both sides in one STL.

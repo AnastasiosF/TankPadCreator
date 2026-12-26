@@ -11,7 +11,7 @@ try {
   const p = await browser.newPage();
   p.setDefaultTimeout(7500);
   p.on("pageerror", console.error);
-  await p.goto(process.env.APP_URL || "http://localhost:5173");
+  await p.goto(new URL("/builder", process.env.APP_URL || "http://localhost:5173").href);
   await p.waitForSelector("#viewer canvas");
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   async function save(name) {

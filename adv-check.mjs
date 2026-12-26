@@ -49,7 +49,7 @@ try {
   const p = await browser.newPage();
   p.setDefaultTimeout(7500);
   p.on("pageerror", console.error);
-  await p.goto(process.env.APP_URL || "http://localhost:5173");
+  await p.goto(new URL("/builder", process.env.APP_URL || "http://localhost:5173").href);
   await p.waitForSelector("#viewer canvas");
   const picker = p.locator("#motorcycle");
   const bikes = ["Honda Africa Twin","Suzuki V-Strom 800DE","Yamaha Ténéré 700","KTM 890 Adventure","CFMOTO 450MT","Royal Enfield Himalayan 450"];

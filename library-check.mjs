@@ -8,7 +8,7 @@ try {
   const p = await browser.newPage({ viewport: { width: 375, height: 790 } });
   p.setDefaultTimeout(7500);
   p.on("pageerror", console.error);
-  await p.goto(process.env.APP_URL || "http://localhost:5173");
+  await p.goto(new URL("/builder", process.env.APP_URL || "http://localhost:5173").href);
   await p.waitForSelector("#viewer canvas");
   await p.evaluate(() =>
     localStorage.setItem(

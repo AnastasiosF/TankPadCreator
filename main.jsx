@@ -7,9 +7,9 @@ import {
   thumbnail as makeThumbnail,
   nameTaken,
 } from "./DesignLibrary";
-import { t, language, switchLanguage } from "./locale";
+import { t, language } from "./locale";
 import { patterns, patternSettings } from "./finishes";
-import { Analytics } from "@vercel/analytics/react";
+
 import { adventure, firstAdventure, motorcycles } from "./adventure";
 import ArtworkEditor from "./ArtworkEditor";
 import { traceLogo } from "./artwork";
@@ -31,7 +31,7 @@ const palette = {
   Black: "#26272a",
 };
 import React, { useEffect, useRef, useState, useReducer } from "react";
-import { createRoot } from "react-dom/client";
+
 import {
   FolderOpen,
   Printer,
@@ -331,8 +331,7 @@ function SectionControls({ s, change }) {
   );
 }
 
-function App() {
-  const [lang, setLang] = useState(language);
+export default function App({ lang, toggleLanguage, navigate }) {
   const [history, dispatch] = useReducer(historyReducer, null, restore),
     s = history.now;
 
@@ -550,10 +549,17 @@ function App() {
   return (
     <>
       <header>
-        <strong>
-          <img src="/logo.svg" width="37" height="32" alt="" />
-          TankPadCreator
-        </strong>
+        <a
+          className="builder-home"
+          href="/"
+          onClick={navigate}
+          aria-label={lang === "en" ? "Home" : "Αρχική"}
+        >
+          <strong>
+            <img src="/logo.svg" width="37" height="32" alt="" />
+            TankPadCreator
+          </strong>
+        </a>
         <button id="titleBtn" onClick={() => open("name")}>
           {s.name === initial.name ? t(s.name) : s.name}
           <Pencil />
@@ -562,7 +568,7 @@ function App() {
         <button
           id="language"
           title={lang === "en" ? "Ελληνικά" : "English"}
-          onClick={() => setLang(switchLanguage())}
+          onClick={toggleLanguage}
         >
           {lang === "en" ? "EL" : "EN"}
         </button>
@@ -1514,10 +1520,3 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(
-  <>
-    <App />
-    {import.meta.env.PROD &&
-      location.hostname === "tankpadcreator.vercel.app" && <Analytics />}
-  </>,
-);

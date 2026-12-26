@@ -9,7 +9,7 @@ try {
   p.on("console", (m) => {
     if (m.type() === "error") console.log(m.text());
   });
-  await p.goto(process.env.APP_URL || "http://localhost:5173");
+  await p.goto(new URL("/builder", process.env.APP_URL || "http://localhost:5173").href);
   await p.waitForSelector("#viewer canvas");
   await p.getByText("Individual sections").click();
   await p.getByText("Part 2", { exact: true }).click();

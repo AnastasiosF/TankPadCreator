@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 });
 try {
   const p = await browser.newPage();
-  await p.goto(process.env.APP_URL || "http://localhost:5173");
+  await p.goto(new URL("/builder", process.env.APP_URL || "http://localhost:5173").href);
   p.on("pageerror", console.error);
   p.on("console", (msg) => {
     if (msg.type() === "error") console.error(msg.text());
