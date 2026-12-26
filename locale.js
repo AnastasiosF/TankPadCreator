@@ -4,7 +4,7 @@ const greek = {
   "Ruler photos · center strip": "Φωτογραφίες με χάρακα · κεντρική λωρίδα",
   "Ruler photos · upper tank": "Φωτογραφίες με χάρακα · άνω ρεζερβουάρ",
   "Ruler photos · below the seat": "Φωτογραφίες με χάρακα · κάτω από τη σέλα",
-  "Ruler photos · check bolt clearance": "Φωτογραφίες με χάρακα · ελέγξτε τις αποστάσεις από τις βίδες",
+  "Ruler photos · resizing changes bolt spacing. Test both notches on paper": "Φωτογραφίες με χάρακα · η αλλαγή μεγέθους αλλάζει την απόσταση των εγκοπών. Ελέγξτε και τις δύο σε χαρτί",
   Library: "Βιβλιοθήκη",
   "Design library": "Βιβλιοθήκη σχεδίων",
   "Save as": "Αποθήκευση ως",

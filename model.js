@@ -307,7 +307,9 @@ export function build(s, reverse = false) {
             2
           : 0;
       add(
-        outline.map(([x, y]) => [x * 0.94, mid + (y - mid) * 0.89]),
+        // Keep both tiers registered around the heel guard bolt recesses.
+        design?.rightOnly ? outline :
+          outline.map(([x, y]) => [x * 0.94, mid + (y - mid) * 0.89]),
         radius,
         3,
         4.6,

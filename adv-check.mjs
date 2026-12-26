@@ -102,14 +102,29 @@ try {
   }
   for (const [name, length, height, count] of [
     ["Lower side panel", 210, 78, 2],
-    ["Right heel guard", 70, 50, 1],
+    ["Right heel guard", 155, 135, 1],
   ]) {
     await p.locator(".adv button").filter({hasText:name}).click();
     assert.equal(+await p.getByLabel("Length number",{exact:true}).inputValue(),length);
     assert.equal(+await p.getByLabel("Height number",{exact:true}).inputValue(),height);
     await p.click("#export");
     const [download] = await Promise.all([p.waitForEvent("download"),p.click("#confirm")]);
-    checkMesh(await readFile(await download.path()), count);
+    const file = await readFile(await download.path());
+    checkMesh(file, count);
+    if (name === "Right heel guard") {
+      // Flat STL coordinates in mm, relative to the center of the guard.
+      for (const [cx, cy] of [[-6, 61], [-20, -62]]) {
+        let nearest = Infinity;
+        for (let offset = 96; offset < file.length; offset += 50) {
+          for (let v = offset; v < offset + 36; v += 12) {
+            nearest = Math.min(nearest, Math.hypot(
+              file.readFloatLE(v) - cx, file.readFloatLE(v + 4) - cy,
+            ));
+          }
+        }
+        assert(nearest > 17 && nearest < 25, "Bolt relief radius " + nearest);
+      }
+    }
     console.log(name);
   }
   await p.getByRole("button", { name: "Center", exact: true }).click();
