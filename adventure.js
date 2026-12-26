@@ -342,6 +342,75 @@ adventure.push(
       ].map(([x, y]) => [(x - 575) / 2.45, (y - 449.5) / 4]),
     ],
   },
+  {
+    ...suzuki,
+    name: "Upper side trim",
+    alignTiers: true,
+    minHeight: 25,
+    sideOnly: true,
+    sizing: [
+      suzuki.sizing[0],
+      "Ruler photos · light strip above the grooved plastic",
+    ],
+    estimates: padSizes(95, 140, 250, 46),
+    radius: 2,
+    // Trace the light band in IMG_3183 (710 px wide). The right side
+    // faces forward to the right. Leave both tapered ends short of the seams.
+    sides: [
+      [
+        [238, 170],
+        [289, 151],
+        [327, 133],
+        [365, 99],
+        [430, 97],
+        [526, 98],
+        [577, 100],
+        [593, 105],
+        [650, 155],
+        [645, 158],
+        [605, 133],
+        [582, 123],
+        [548, 121],
+        [452, 132],
+        [362, 145],
+        [304, 156],
+        [239, 177],
+      ].map(([x, y]) => [(x - 444) / 2.6, (y - 137) / 2.6]),
+    ],
+  },
+  {
+    ...suzuki,
+    name: "Painted tank side",
+    sideOnly: true,
+    sizing: [
+      suzuki.sizing[0],
+      "Ruler photos · glossy painted tank above the light strip",
+    ],
+    estimates: padSizes(95, 140, 205, 82),
+    radius: 5,
+    // Mirror the left-side views (3188–3190) for our right-facing master.
+    // The rear tip follows the seat corner and the lower edge clears the trim.
+    sides: [
+      [
+        [-80, 31],
+        [-73, 4],
+        [-66, -17],
+        [-53, -31],
+        [-31, -40],
+        [4, -44],
+        [42, -41],
+        [60, -32],
+        [73, -12],
+        [80, 14],
+        [79, 38],
+        [58, 34],
+        [38, 33],
+        [2, 37],
+        [-42, 42],
+        [-77, 44],
+      ],
+    ],
+  },
 );
 
 // Raised tread in the same design coordinates as the inset faces.

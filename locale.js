@@ -4,6 +4,12 @@ const greek = {
   Diameter: "Διάμετρος",
   "Drag a number to move. Drag its right handle to resize. X right, Y down from center (mm).":
     "Σύρετε τον αριθμό για μετακίνηση ή τη δεξιά λαβή για διάμετρο. Από το κέντρο σε mm, X δεξιά και Y κάτω.",
+  "Painted tank side": "Βαμμένο πλαϊνό ρεζερβουάρ",
+  "Ruler photos · glossy painted tank above the light strip":
+    "Φωτογραφίες με χάρακα · γυαλιστερό βαμμένο ρεζερβουάρ πάνω από την ανοιχτόχρωμη λωρίδα",
+  "Upper side trim": "Άνω πλαϊνή λωρίδα",
+  "Ruler photos · light strip above the grooved plastic":
+    "Φωτογραφίες με χάρακα · ανοιχτόχρωμη λωρίδα πάνω από το αυλακωτό πλαστικό",
   "Lower side panel": "Κάτω πλαϊνό κάλυμμα",
   "Right heel guard": "Δεξί προστατευτικό φτέρνας",
   "Ruler photos · center strip": "Φωτογραφίες με χάρακα · κεντρική λωρίδα",

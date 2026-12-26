@@ -1088,7 +1088,7 @@ function App() {
                 "length",
                 side ? "Height" : "Length",
                 side
-                  ? Math.min(40, Math.floor(s.length))
+                  ? Math.min(preset?.minHeight ?? 40, Math.floor(s.length))
                   : Math.min(110, Math.floor(s.length)),
                 side ? 135 : Math.max(250, Math.ceil(s.length)),
               ],

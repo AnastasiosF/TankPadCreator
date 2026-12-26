@@ -308,8 +308,8 @@ export function build(s, reverse = false) {
             2
           : 0;
       add(
-        // Keep both tiers registered around the heel guard bolt recesses.
-        design?.rightOnly
+        // Keep both tiers aligned along narrow trim and heel guard recesses.
+        design?.rightOnly || design?.alignTiers
           ? outline
           : outline.map(([x, y]) => [x * 0.94, mid + (y - mid) * 0.89]),
         radius,
