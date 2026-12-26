@@ -334,7 +334,8 @@ function App() {
     s = history.now;
 
   const side = s.placement !== "Center";
-  const estimates = adventure[s.shape - firstAdventure]?.estimates;
+  const preset = adventure[s.shape - firstAdventure];
+  const estimates = preset?.estimates;
   const padType = side ? "side" : "center";
   const segmented = !side && panels(s.shape).length > 1;
   const [scans, setScans] = useState(() =>
@@ -695,6 +696,11 @@ function App() {
                             : spec?.side || [160, 94];
                         change({
                           placement: location,
+                          ...(preset?.sideOnly && (location === "Center" || preset.rightOnly) && {
+                            shape: firstAdventure + 1,
+                            ...adventure[1].estimates[location === "Center" ? "center" : "side"],
+                            otherPad: null,
+                          }),
                           ...(location === "Center" || !side
                             ? {
                                 ...origin,
@@ -710,7 +716,7 @@ function App() {
                                     sections: s.sections,
                                     sectionBase: s.sectionBase,
                                   },
-                                  ...(s.otherPad ??
+                                  ...((preset?.sideOnly ? null : s.otherPad) ??
                                     estimates[side ? "center" : "side"]),
                                 }),
                               }
@@ -776,6 +782,7 @@ function App() {
                   { name, reference, center, sides, color, estimates },
                   index,
                 ) => {
+                  if (!side && adventure[index].sideOnly) return null;
                   const shape = firstAdventure + index;
                   return (
                     <button
@@ -786,6 +793,7 @@ function App() {
                         change({
                           shape,
                           color,
+                          ...(adventure[index].rightOnly && { placement: "Right" }),
                           finish: adventure[index].finish ?? "Rubber grain",
                           ...(estimates &&
                             s.shape !== shape && {
@@ -1031,7 +1039,7 @@ function App() {
               [
                 "length",
                 side ? "Height" : "Length",
-                side ? 50 : Math.min(110, Math.floor(s.length)),
+                side ? Math.min(40, Math.floor(s.length)) : Math.min(110, Math.floor(s.length)),
                 side ? 135 : Math.max(250, Math.ceil(s.length)),
               ],
               ["thickness", "Thickness", 2, 8, 0.5],

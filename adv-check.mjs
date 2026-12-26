@@ -60,7 +60,7 @@ try {
         center
           ? [
               [134, 230],
-              [110, 140],
+              [95, 140],
               [142, 218],
               [128, 213],
               [147, 221],
@@ -68,7 +68,7 @@ try {
             ]
           : [
               [240, 90],
-              [190, 105],
+              [145, 70],
               [240, 90],
               [222, 120],
               [222, 100],
@@ -99,6 +99,18 @@ try {
       );
       console.log(placement, i);
     }
+  }
+  for (const [name, length, height, count] of [
+    ["Lower side panel", 210, 78, 2],
+    ["Right heel guard", 70, 50, 1],
+  ]) {
+    await p.locator(".adv button").filter({hasText:name}).click();
+    assert.equal(+await p.getByLabel("Length number",{exact:true}).inputValue(),length);
+    assert.equal(+await p.getByLabel("Height number",{exact:true}).inputValue(),height);
+    await p.click("#export");
+    const [download] = await Promise.all([p.waitForEvent("download"),p.click("#confirm")]);
+    checkMesh(await readFile(await download.path()), count);
+    console.log(name);
   }
   await p.getByRole("button", { name: "Center", exact: true }).click();
   await p.getByRole("button", { name: "Shield", exact: true }).click();

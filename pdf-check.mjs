@@ -50,7 +50,7 @@ try {
         ([, x, y]) => [+x, +y],
       );
       const dimensions =
-        count === 1 ? [110, 140] : [count === 2 ? 190 : 300, 105];
+        count === 1 ? [95, 140] : [count === 2 ? 145 : 300, 70];
       dimensions.forEach((value, axis) => {
         const coords = points.map((point) => point[axis]);
         assert(
@@ -79,12 +79,12 @@ try {
   await button("Load");
   assert.equal(
     await p.getByLabel("Length number", { exact: true }).inputValue(),
-    "190",
+    "145",
   );
   await p.click('[title="Undo"]');
   assert.equal(
     await p.getByLabel("Width number", { exact: true }).inputValue(),
-    "110",
+    "95",
   );
   await p.click("#load");
   await button("Load");

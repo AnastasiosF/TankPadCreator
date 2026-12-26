@@ -53,11 +53,13 @@ Select a template under **Adventure series**. All dimensions below are in millim
 | Template and bike | Center | One side |
 | --- | --- | --- |
 | Ridgeline · Honda Africa Twin | [134 × 230 · Puig Route, 2018 CRF1000L](https://puighitechparts.es/en/tuning-motos/tank-pads/route-tank-protector?bike=20973) | [240 × 90 · Zaddox Grip M, Africa Twin 1100](https://www.motea.uk/tank-traction-pad-grip-m-compatible-with-honda-africa-twin-1100-black-a246212-0) |
-| Switchback · Suzuki V-Strom 800DE | 110 × 140 · drawing estimate | 190 × 105 · estimate |
+| Switchback · Suzuki V-Strom 800DE | 95 × 140 · ruler photos | 145 × 70 · upper tank estimate |
 | Dune · Yamaha Ténéré 700 | [142 × 218 · Eazi-Grip A](https://eazi-grip.com.au/eazi-grip-product-finder/yamaha/tenere-700) | [240 × 90 · Zaddox Grip M](https://www.motea-shop.com/en_us/tank-traction-pad-lateral-compatible-with-yamaha-tenere-700-zaddox-grip-m-black-214184-0) |
 | Vector · KTM 890 Adventure | [128 × 213 · Puig Spirit, 2022](https://puighitechparts.es/en/tuning-motos/tank-pads/spirit-tank-pads?bike=29660) | [222 × 120 · universal Stompgrip](https://www.4moto-shop.de/stompgrip-universal-s-2-pcs-ca-222-mm-x-120-mm.html?language=en) |
 | Delta · CFMOTO 450MT | [147 × 221 · Eazi-Grip F](https://eazi-grip.com.au/eazi-grip-product-finder/cfmoto/450mt) | [222 × 100 · universal Moto Discovery](https://moto-discovery.com/eshop/en/rubber-side-tank-pads-set-large-6727.html?___from_store=fr) |
 | Summit · Royal Enfield Himalayan 450 | [139 × 215 · Eazi-Grip D](https://eazi-grip.com.au/eazi-grip-product-finder/royal-enfield/himalayan-450) | 210 × 108 · estimated from photo proportions |
+
+For the Suzuki V-Strom 800DE, choose a side location to see **Lower side panel** (210 × 78 mm per side) and **Right heel guard** (70 × 50 mm, switches to Right). These are approximate flat protector footprints based on ruler photographs. The center strip spans roughly 14 cm along the ruler. The other sizes allow for panel edges, seams and fasteners. Check each outline on paper before printing, especially the heel guard. No tank curvature was inferred.
 
 The Zaddox pads are cut-to-fit. Ridgeline uses the combined footprint of both pieces on one side and draws on two different Honda generations. KTM and CFMOTO side sizes use universal examples because model-specific dimensions were unavailable. Check a paper outline against your bike before printing.
 

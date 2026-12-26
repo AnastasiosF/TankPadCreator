@@ -80,8 +80,8 @@ export const adventure = [
   {
     name: "Switchback",
     reference: "Suzuki V-Strom 800DE",
-    estimates: padSizes(110, 140, 190, 105),
-    sizing: ["Top-view estimate", "Top-view estimate"],
+    estimates: padSizes(95, 140, 145, 70),
+    sizing: ["Ruler photos · center strip", "Ruler photos · upper tank"],
     color: "#ffca12",
     radius: 10,
     center: [
@@ -260,6 +260,28 @@ export const adventure = [
     ],
   },
 ].map((d) => ({ ...d, center: d.center.map(symmetric) }));
+
+// Keep existing numeric IDs stable. These share the Switchback center pad.
+const suzuki = adventure[1];
+adventure.push(
+  {
+    ...suzuki,
+    name: "Lower side panel",
+    sideOnly: true,
+    sizing: [suzuki.sizing[0], "Ruler photos · below the seat"],
+    estimates: padSizes(95, 140, 210, 78),
+    sides: [[[-80,-33],[68,-44],[80,-14],[63,42],[20,39],[-43,22],[-79,4]]],
+  },
+  {
+    ...suzuki,
+    name: "Right heel guard",
+    sideOnly: true,
+    rightOnly: true,
+    sizing: [suzuki.sizing[0], "Ruler photos · check bolt clearance"],
+    estimates: padSizes(95, 140, 70, 50),
+    sides: [[[-80,44],[-52,44],[75,-8],[80,-44],[48,-44],[-73,3]]],
+  },
+);
 
 // Raised tread in the same design coordinates as the inset faces.
 export function tread(id, side, cy, draw) {
