@@ -14,6 +14,7 @@ try {
   p.on("pageerror", console.error);
   await p.goto(process.env.APP_URL || "http://localhost:5173");
   const button = (name) => p.getByRole("button", { name, exact: true }).click();
+  await p.selectOption("#motorcycle","Suzuki V-Strom 800DE");
   await button("Right");
   await p
     .locator(".adv button")
@@ -51,6 +52,7 @@ try {
   await p.click(".bolt-editor .primary");
   await p.click("#save");
   await p.reload();
+  assert.equal(await p.inputValue("#motorcycle"),"Suzuki V-Strom 800DE");
   await edit();
   await button("Bolt 2");
   assert.equal(await input("Y").inputValue(), "44");

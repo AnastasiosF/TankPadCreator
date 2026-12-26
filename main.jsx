@@ -10,7 +10,7 @@ import {
 import { t, language, switchLanguage } from "./locale";
 import { patterns, patternSettings } from "./finishes";
 import { Analytics } from "@vercel/analytics/react";
-import { adventure, firstAdventure } from "./adventure";
+import { adventure, firstAdventure, motorcycles } from "./adventure";
 import ArtworkEditor from "./ArtworkEditor";
 import { traceLogo } from "./artwork";
 import { supported, fontNames } from "./lettering";
@@ -520,6 +520,32 @@ function App() {
       }}
     />
   );
+  const bike = motorcycles.find((item) => item.reference === preset?.reference);
+  function selectPart(shape) {
+    if (shape === s.shape) return;
+    const part = adventure[shape - firstAdventure];
+    change({
+      shape,
+      otherPad: null,
+      sections: null,
+      sectionBase: null,
+      ...(part
+        ? {
+            color: part.color,
+            finish: part.finish ?? "Rubber grain",
+            ...(part.rightOnly && { placement: "Right" }),
+            ...part.estimates[padType],
+          }
+        : {
+            width: side
+              ? (spec?.side?.[0] ?? 160)
+              : (spec?.width ?? initial.width),
+            length: side
+              ? (spec?.side?.[1] ?? 94)
+              : (spec?.length ?? initial.length),
+          }),
+    });
+  }
   const close = () => open("");
   return (
     <>
@@ -692,192 +718,221 @@ function App() {
         </section>
         <aside>
           <article>
-            {
-              <>
-                <h2>{t("Pad location")}</h2>
-                <div className="locations">
-                  {["Center", "Left", "Right", "Pair"].map((location) => (
-                    <button
-                      key={location}
-                      className={s.placement === location ? "active" : ""}
-                      aria-pressed={s.placement === location}
-                      onClick={() => {
-                        if (location === s.placement) return;
-                        const dimensions =
-                          location === "Center"
-                            ? [spec?.width || 120, spec?.length || 180]
-                            : spec?.side || [160, 94];
-                        change({
-                          placement: location,
-                          ...(preset?.sideOnly &&
-                            (location === "Center" || preset.rightOnly) && {
-                              shape: firstAdventure + 1,
-                              ...adventure[1].estimates[
-                                location === "Center" ? "center" : "side"
-                              ],
-                              otherPad: null,
+            <label className="bike-picker">
+              {t("Motorcycle")}
+              <select
+                id="motorcycle"
+                value={bike?.reference ?? ""}
+                onChange={(e) => {
+                  const next = motorcycles.find(
+                    (item) => item.reference === e.target.value,
+                  );
+                  selectPart(next?.shape ?? 0);
+                }}
+              >
+                <option value="">{t("Universal shapes")}</option>
+                {motorcycles.map(({ reference }) => (
+                  <option key={reference} value={reference}>
+                    {reference}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <h2>{t("Pad location")}</h2>
+            <div className="locations">
+              {["Center", "Left", "Right", "Pair"].map((location) => (
+                <button
+                  key={location}
+                  className={s.placement === location ? "active" : ""}
+                  aria-pressed={s.placement === location}
+                  onClick={() => {
+                    if (location === s.placement) return;
+                    const dimensions =
+                      location === "Center"
+                        ? [spec?.width || 120, spec?.length || 180]
+                        : spec?.side || [160, 94];
+                    change({
+                      placement: location,
+                      ...(preset?.sideOnly &&
+                        (location === "Center" || preset.rightOnly) && {
+                          shape: bike.shape,
+                          ...adventure[bike.shape - firstAdventure].estimates[
+                            location === "Center" ? "center" : "side"
+                          ],
+                          otherPad: null,
+                        }),
+                      ...(location === "Center" || !side
+                        ? {
+                            ...origin,
+                            ...curveDefaults,
+                            width: dimensions[0],
+                            length: dimensions[1],
+                            ...(estimates && {
+                              otherPad: {
+                                width: s.width,
+                                length: s.length,
+                                thickness: s.thickness,
+                                textureHeight: s.textureHeight,
+                                sections: s.sections,
+                                sectionBase: s.sectionBase,
+                              },
+                              ...((preset?.sideOnly ? null : s.otherPad) ??
+                                estimates[side ? "center" : "side"]),
                             }),
-                          ...(location === "Center" || !side
-                            ? {
-                                ...origin,
-                                ...curveDefaults,
-                                width: dimensions[0],
-                                length: dimensions[1],
-                                ...(estimates && {
-                                  otherPad: {
-                                    width: s.width,
-                                    length: s.length,
-                                    thickness: s.thickness,
-                                    textureHeight: s.textureHeight,
-                                    sections: s.sections,
-                                    sectionBase: s.sectionBase,
-                                  },
-                                  ...((preset?.sideOnly ? null : s.otherPad) ??
-                                    estimates[side ? "center" : "side"]),
-                                }),
-                              }
-                            : {}),
-                        });
-                      }}
+                          }
+                        : {}),
+                    });
+                  }}
+                >
+                  {t(location)}
+                </button>
+              ))}
+            </div>
+            {!bike && (
+              <>
+                <h2>{t(side ? "Side grip shape" : "Pad shape")}</h2>
+                <div id="shapes">
+                  {[
+                    "Sport",
+                    "Touring",
+                    "Classic",
+                    "Shield",
+                    "Rally",
+                    "Arrow",
+                  ].map((name, i) => (
+                    <button
+                      key={name}
+                      className={s.shape === i ? "active" : ""}
+                      onClick={() => change({ shape: i })}
                     >
-                      {t(location)}
+                      {side ? (
+                        <svg viewBox="-85 -50 170 100" style={{ width: 68 }}>
+                          <polygon
+                            points={sideOutline(i)
+                              .map((a) => a.join(","))
+                              .join(" ")}
+                          />
+                        </svg>
+                      ) : (
+                        <svg viewBox="-62 -1 124 186">
+                          {s.connected && i !== 3 && (
+                            <rect
+                              x={(-60 * s.bridgeWidth) / s.width}
+                              y="34"
+                              width={(120 * s.bridgeWidth) / s.width}
+                              height="132"
+                            />
+                          )}
+                          {panels(i).map((p, j) => (
+                            <polygon
+                              key={j}
+                              points={p.map((a) => a.join(",")).join(" ")}
+                            />
+                          ))}
+                        </svg>
+                      )}
+                      {t(name)}
                     </button>
                   ))}
                 </div>
               </>
-            }
-            <h2>{t(side ? "Side grip shape" : "Pad shape")}</h2>
-            <div id="shapes">
-              {["Sport", "Touring", "Classic", "Shield", "Rally", "Arrow"].map(
-                (name, i) => (
-                  <button
-                    key={name}
-                    className={s.shape === i ? "active" : ""}
-                    onClick={() => change({ shape: i })}
-                  >
-                    {side ? (
-                      <svg viewBox="-85 -50 170 100" style={{ width: 68 }}>
-                        <polygon
-                          points={sideOutline(i)
-                            .map((a) => a.join(","))
-                            .join(" ")}
-                        />
-                      </svg>
-                    ) : (
-                      <svg viewBox="-62 -1 124 186">
-                        {s.connected && i !== 3 && (
-                          <rect
-                            x={(-60 * s.bridgeWidth) / s.width}
-                            y="34"
-                            width={(120 * s.bridgeWidth) / s.width}
-                            height="132"
-                          />
-                        )}
-                        {panels(i).map((p, j) => (
-                          <polygon
-                            key={j}
-                            points={p.map((a) => a.join(",")).join(" ")}
-                          />
-                        ))}
-                      </svg>
+            )}
+            {bike && (
+              <div className="adv">
+                {!side && bike.parts.length > 1 && (
+                  <p>
+                    {t(
+                      "Choose Left, Right or Pair to see side panels, tank grips and trim.",
                     )}
-                    {t(name)}
-                  </button>
-                ),
-              )}
-            </div>
-            <div className="adv">
-              <h2>{t("Adventure series")}</h2>
-              <p>
-                {t(
-                  "Inspired by commercial pads. Check dimensions and curvature for your tank.",
+                  </p>
                 )}
-              </p>
-              {adventure.map(
-                (
-                  { name, reference, center, sides, color, estimates },
-                  index,
-                ) => {
-                  if (!side && adventure[index].sideOnly) return null;
-                  const shape = firstAdventure + index;
-                  return (
-                    <button
-                      key={name}
-                      aria-pressed={s.shape === shape}
-                      style={{ "--stripe": color }}
-                      onClick={() =>
-                        change({
-                          shape,
-                          color,
-                          ...(adventure[index].rightOnly && {
-                            placement: "Right",
-                          }),
-                          finish: adventure[index].finish ?? "Rubber grain",
-                          ...(estimates &&
-                            s.shape !== shape && {
-                              ...estimates[padType],
-                              otherPad: null,
-                            }),
-                        })
-                      }
-                    >
-                      <svg
-                        aria-hidden="true"
-                        viewBox={side ? "-85 -50 170 100" : "-62 -1 124 186"}
-                      >
-                        {adventure[index].rightOnly && (
-                          <mask id="heel-sample">
-                            <rect
-                              x="-85"
-                              y="-50"
-                              width="170"
-                              height="100"
-                              fill="white"
-                            />
-                            {defaultBolts.map(({ x, y, diameter }, i) => (
-                              <ellipse
-                                key={i}
-                                cx={x * 158}
-                                cy={y * 84}
-                                rx={(diameter * 79) / 155}
-                                ry={(diameter * 42) / 135}
-                                fill="black"
-                              />
-                            ))}
-                          </mask>
-                        )}
-                        <g
-                          mask={
-                            adventure[index].rightOnly
-                              ? "url(#heel-sample)"
-                              : undefined
-                          }
-                        >
-                          {(side ? sides : center).map((points, i) => (
-                            <polygon key={i} points={points.join(" ")} />
-                          ))}
-                        </g>
-                      </svg>
-                      <span>
-                        {t(name)}
-                        <small>
-                          {reference}
-                          {estimates &&
-                            ` · ${estimates[padType].width} × ${estimates[padType].length} mm ${t("est.")}`}
-                        </small>
-                      </span>
-                      {s.shape === shape && <span aria-hidden="true">✓</span>}
-                    </button>
+                {(side
+                  ? ["Tank grips", "Side panels", "Heel guard"]
+                  : ["Center protector"]
+                ).map((area) => {
+                  const parts = bike.parts.filter((part) =>
+                    side
+                      ? (part.area ?? "Tank grips") === area
+                      : !part.sideOnly,
                   );
-                },
-              )}
-              {side && s.shape === firstAdventure && (
-                <p>
-                  {t("Upper and lower grips ·")}{" "}
-                  {s.placement === "Pair" ? 4 : 2} {t("pieces per STL")}
-                </p>
-              )}
-            </div>
+                  if (!parts.length) return null;
+                  return (
+                    <div key={area} className="part-group">
+                      <h2>{t(area)}</h2>
+                      {parts.map((part) => {
+                        const { name, center, sides, color, estimates } = part;
+                        const shape = firstAdventure + adventure.indexOf(part);
+                        return (
+                          <button
+                            key={name}
+                            aria-pressed={s.shape === shape}
+                            style={{ "--stripe": color }}
+                            onClick={() => selectPart(shape)}
+                          >
+                            <svg
+                              aria-hidden="true"
+                              viewBox={
+                                side ? "-85 -50 170 100" : "-62 -1 124 186"
+                              }
+                            >
+                              {part.rightOnly && (
+                                <mask id="heel-sample">
+                                  <rect
+                                    x="-85"
+                                    y="-50"
+                                    width="170"
+                                    height="100"
+                                    fill="white"
+                                  />
+                                  {defaultBolts.map(({ x, y, diameter }, i) => (
+                                    <ellipse
+                                      key={i}
+                                      cx={x * 158}
+                                      cy={y * 84}
+                                      rx={(diameter * 79) / 155}
+                                      ry={(diameter * 42) / 135}
+                                      fill="black"
+                                    />
+                                  ))}
+                                </mask>
+                              )}
+                              <g
+                                mask={
+                                  part.rightOnly
+                                    ? "url(#heel-sample)"
+                                    : undefined
+                                }
+                              >
+                                {(side ? sides : center).map((points, i) => (
+                                  <polygon key={i} points={points.join(" ")} />
+                                ))}
+                              </g>
+                            </svg>
+                            <span>
+                              {t(name)}
+                              <small>
+                                {part.rightOnly && t("Right only") + " · "}
+                                {estimates[padType].width} ×{" "}
+                                {estimates[padType].length} mm {t("est.")}
+                              </small>
+                            </span>
+                            {s.shape === shape && (
+                              <span aria-hidden="true">✓</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+                {side && s.shape === firstAdventure && (
+                  <p>
+                    {t("Upper and lower grips ·")}{" "}
+                    {s.placement === "Pair" ? 4 : 2} {t("pieces per STL")}
+                  </p>
+                )}
+              </div>
+            )}
             {estimates && (
               <div className="credit">
                 {t("Size reference ·")}{" "}

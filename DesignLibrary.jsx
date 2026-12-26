@@ -1,3 +1,4 @@
+import { adventure, firstAdventure } from "./adventure";
 import React, { useEffect, useRef, useState } from "react";
 import { Copy, Pencil, Trash2, FolderOpen, X, Plus } from "lucide-react";
 import { t } from "./locale";
@@ -186,11 +187,18 @@ export function DesignLibrary({
           <div className="design-grid">
             {entries.map((entry) => {
               const { design: d, image } = entry;
+              const part = adventure[d.shape - firstAdventure];
               return (
                 <section key={d.libraryId}>
                   <img src={image} alt={d.name} />
                   <h3>{d.name === "Untitled design" ? t(d.name) : d.name}</h3>
                   <small>
+                    {part && (
+                      <>
+                        {part.reference} · {t(part.name)}
+                        <br />
+                      </>
+                    )}
                     {t(d.placement)} · {d.width} × {d.length} mm
                   </small>
                   <div className="library-actions">

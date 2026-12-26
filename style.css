@@ -776,3 +776,10 @@ dialog.library {width:min(720px,95vw);max-height:88dvh;padding:20px;}
 .bolt-tools input {margin:0;min-width:0;}
 .bolt-tools input[type=range] {flex:1;padding:0;}
 .bolt-tools input[type=number] {padding:0;}
+.bike-picker {display:block;font-size:16px;font-weight:670;letter-spacing:-.4px;}
+.bike-picker select {display:block;font-weight:550;letter-spacing:normal;font-size:14px;background-color:#f8f9fb;}
+.bike-picker select:focus-visible {outline:2px solid var(--red);outline-offset:2px;}
+.part-group {margin-top:18px;}
+.part-group button svg {flex-shrink:0;}
+.part-group button[aria-pressed=true] svg {fill:#171b20;}
+.part-group button > span:last-child:not(:first-of-type) {margin-left:auto;color:var(--red);}

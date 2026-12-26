@@ -1,8 +1,19 @@
 const greek = {
+  "Center protector": "Κεντρικό προστατευτικό",
+  Motorcycle: "Μοτοσυκλέτα",
+  "Universal shapes": "Σχήματα γενικής χρήσης",
+  "Tank grips": "Πλαϊνά ρεζερβουάρ",
+  "Side panels": "Πλαϊνά καλύμματα",
+  "Heel guard": "Προστατευτικό φτέρνας",
+  "Right only": "Μόνο δεξιά",
+  "Choose Left, Right or Pair to see side panels, tank grips and trim.":
+    "Επιλέξτε Αριστερά, Δεξιά ή Ζεύγος για πλαϊνά καλύμματα, προστατευτικά και λωρίδες.",
   "Painted tank · front": "Βαμμένο ρεζερβουάρ · εμπρός",
   "Painted tank · seat end": "Βαμμένο ρεζερβουάρ · κοντά στη σέλα",
-  "3187 / 3189 · front end of painted tank": "3187 / 3189 · μπροστινό μέρος βαμμένου ρεζερβουάρ",
-  "3188 / 3190 · painted tank beside seat": "3188 / 3190 · βαμμένο ρεζερβουάρ δίπλα στη σέλα",
+  "3187 / 3189 · front end of painted tank":
+    "3187 / 3189 · μπροστινό μέρος βαμμένου ρεζερβουάρ",
+  "3188 / 3190 · painted tank beside seat":
+    "3188 / 3190 · βαμμένο ρεζερβουάρ δίπλα στη σέλα",
   "Bolt cutouts": "Εγκοπές βιδών",
   Bolt: "Βίδα",
   Diameter: "Διάμετρος",

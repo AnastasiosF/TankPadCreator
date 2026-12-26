@@ -15,8 +15,7 @@ try {
   p.on("console", (msg) => {
     if (msg.type() === "error") console.error(msg.text());
   });
-  const preset = p.locator(".adv button").nth(1);
-  await preset.click();
+  await p.selectOption("#motorcycle","Suzuki V-Strom 800DE");
   async function check(name, count, marks = 0) {
     await p.click("#fitPdf");
     const [download] = await Promise.all([
@@ -71,7 +70,7 @@ try {
   await p.getByLabel("Surface finish").selectOption("Honeycomb");
   await check("bridge", 1);
   await button("Pair");
-  await preset.click();
+
   await check("pair", 2);
   await p.click("#save");
   await button("Center");

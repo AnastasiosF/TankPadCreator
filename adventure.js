@@ -281,6 +281,7 @@ adventure.push(
   {
     ...suzuki,
     name: "Lower side panel",
+    area: "Side panels",
     sideOnly: true,
     sizing: [
       suzuki.sizing[0],
@@ -308,6 +309,7 @@ adventure.push(
   {
     ...suzuki,
     name: "Right heel guard",
+    area: "Heel guard",
     sideOnly: true,
     rightOnly: true,
     sizing: [
@@ -345,6 +347,7 @@ adventure.push(
   {
     ...suzuki,
     name: "Upper side trim",
+    area: "Side panels",
     alignTiers: true,
     minHeight: 25,
     sideOnly: true,
@@ -422,10 +425,20 @@ adventure.push(
     radius: 5,
     sides: [
       [
-        [24, 204], [51, 166], [104, 116], [143, 82],
-        [169, 69], [265, 54], [335, 54], [361, 66],
-        [373, 100], [370, 182], [358, 203], [301, 207],
-        [119, 208], [42, 206],
+        [24, 204],
+        [51, 166],
+        [104, 116],
+        [143, 82],
+        [169, 69],
+        [265, 54],
+        [335, 54],
+        [361, 66],
+        [373, 100],
+        [370, 182],
+        [358, 203],
+        [301, 207],
+        [119, 208],
+        [42, 206],
       ].map(([x, y]) => [(199 - x) / 2.2, (y - 131) / 2.2]),
     ],
   },
@@ -438,13 +451,33 @@ adventure.push(
     radius: 5,
     sides: [
       [
-        [16, 213], [32, 199], [122, 196], [216, 184],
-        [261, 181], [273, 191], [289, 238], [311, 292],
-        [335, 338], [298, 341], [106, 344], [31, 342], [15, 326],
+        [16, 213],
+        [32, 199],
+        [122, 196],
+        [216, 184],
+        [261, 181],
+        [273, 191],
+        [289, 238],
+        [311, 292],
+        [335, 338],
+        [298, 341],
+        [106, 344],
+        [31, 342],
+        [15, 326],
       ].map(([x, y]) => [(175 - x) / 2, (y - 262) / 2]),
     ],
   },
 );
+
+// Keep storage IDs independent from the display order of bikes and parts.
+export const motorcycles = adventure
+  .filter((part) => !part.sideOnly)
+  .map((part) => ({
+    reference: part.reference,
+    shape: firstAdventure + adventure.indexOf(part),
+    parts: adventure.filter((item) => item.reference === part.reference),
+  }))
+  .sort((a, b) => a.reference.localeCompare(b.reference, "en"));
 
 // Raised tread in the same design coordinates as the inset faces.
 export function tread(id, side, cy, draw) {

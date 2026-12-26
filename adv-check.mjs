@@ -51,10 +51,15 @@ try {
   p.on("pageerror", console.error);
   await p.goto(process.env.APP_URL || "http://localhost:5173");
   await p.waitForSelector("#viewer canvas");
+  const picker = p.locator("#motorcycle");
+  const bikes = ["Honda Africa Twin","Suzuki V-Strom 800DE","Yamaha Ténéré 700","KTM 890 Adventure","CFMOTO 450MT","Royal Enfield Himalayan 450"];
+  assert.deepEqual(await picker.locator("option").allTextContents(), ["Universal shapes", ...[...bikes].sort((a,b)=>a.localeCompare(b,"en"))]);
   for (const placement of ["Center", "Pair"]) {
     await p.getByRole("button", { name: placement, exact: true }).click();
     for (let i = 0; i < 6; i++) {
-      await p.locator(".adv button").nth(i).click();
+      await picker.selectOption(bikes[i]);
+      assert.equal(await p.locator(".adv button").count(), i===1 && placement==="Pair" ? 7 : 1);
+      assert.equal(await p.locator("#shapes").count(),0);
       const center = placement === "Center";
       const [width, length] = (
         center
@@ -100,6 +105,7 @@ try {
       console.log(placement, i);
     }
   }
+  await picker.selectOption(bikes[1]);
   for (const [name, length, height, count] of [
     ["Painted tank · front", 190, 80, 2],
     ["Painted tank · seat end", 140, 70, 2],
@@ -132,6 +138,7 @@ try {
     console.log(name);
   }
   await p.getByRole("button", { name: "Center", exact: true }).click();
+  await picker.selectOption("");
   await p.getByRole("button", { name: "Shield", exact: true }).click();
   const number = async (label, value) => {
     const input = p.getByLabel(label + " number", { exact: true });

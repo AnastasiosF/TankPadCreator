@@ -24,8 +24,8 @@ Use **EL** or **EN** in the header to switch languages without losing edits. The
 ## First design
 
 1. **Name the design.** Click the pencil next to **Untitled design**. The name becomes part of the downloaded filename.
-2. **Choose a location.** Select **Center** for a tank protector, **Left** or **Right** for a single knee grip, or **Pair** for both sides in one STL.
-3. **Choose a shape.** To reproduce the first screenshot, select **Ridgeline**, then **Connected**. Pick the shape and location before fine-tuning parts. Changing either resets individual section adjustments.
+2. **Choose a motorcycle and location.** Pick your bike in **Motorcycle** or keep **Universal shapes**. Select **Center** for a tank protector, **Left** or **Right** for a single knee grip, or **Pair** for both sides in one STL.
+3. **Choose a shape.** To reproduce the first screenshot, choose **Honda Africa Twin** for **Ridgeline**, then **Connected**. Pick the shape and location before fine-tuning parts. Changing either resets individual section adjustments.
 4. **Set dimensions.** Scroll to **Dimensions** and enter measurements in millimeters using the sliders or number fields. Center pads use width and length. Side grips use length and height. Thickness ranges from 2 to 8 mm.
 5. **Check the surface.** Leave both curvature values at zero for a flat print, or follow [Tank fit](#tank-fit) for a curved pad.
 6. **Check the fit.** Choose **PDF → Download PDF** and print on A4 at **100% / Actual size** with **Fit to page** off. Check the 50 mm ruler. Align red crosses on oversized templates with 10 mm of overlap, then cut along the black outline. **Pair** gives you mirrored grips on separate pages. Text and logos follow the same size, rotation, position and clipping as the STL. Blue-gray areas show the actual texture pattern. Black artwork is raised and gray artwork is engraved. The template shows the flat footprint before bending, so use it to check coverage and placement only.
@@ -48,7 +48,7 @@ The standard library includes **Sport**, **Touring**, **Classic**, **Shield**, *
 
 ### Adventure sizing references
 
-Select a template under **Adventure series**. All dimensions below are in millimeters. Center sizes are width × length. Side sizes are length × height for one side. These are starting footprints for original designs. They do not establish tank dimensions, curvature, or exact fit.
+Choose a bike under **Motorcycle**. Choose **Center**, **Left**, **Right** or **Pair** to see matching parts. The V-Strom side templates are grouped under **Tank grips**, **Side panels** and **Heel guard**. All dimensions below are in millimeters. Center sizes are width × length. Side sizes are length × height for one side. These are starting footprints for original designs. They do not establish tank dimensions, curvature, or exact fit.
 
 | Template and bike | Center | One side |
 | --- | --- | --- |
