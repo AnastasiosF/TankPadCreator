@@ -101,6 +101,8 @@ try {
     }
   }
   for (const [name, length, height, count] of [
+    ["Painted tank · front", 190, 80, 2],
+    ["Painted tank · seat end", 140, 70, 2],
     ["Painted tank side", 205, 82, 2],
     ["Upper side trim", 250, 46, 2],
     ["Lower side panel", 210, 78, 2],

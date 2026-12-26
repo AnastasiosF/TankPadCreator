@@ -1,4 +1,8 @@
 const greek = {
+  "Painted tank · front": "Βαμμένο ρεζερβουάρ · εμπρός",
+  "Painted tank · seat end": "Βαμμένο ρεζερβουάρ · κοντά στη σέλα",
+  "3187 / 3189 · front end of painted tank": "3187 / 3189 · μπροστινό μέρος βαμμένου ρεζερβουάρ",
+  "3188 / 3190 · painted tank beside seat": "3188 / 3190 · βαμμένο ρεζερβουάρ δίπλα στη σέλα",
   "Bolt cutouts": "Εγκοπές βιδών",
   Bolt: "Βίδα",
   Diameter: "Διάμετρος",

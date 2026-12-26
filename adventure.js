@@ -388,7 +388,7 @@ adventure.push(
     ],
     estimates: padSizes(95, 140, 205, 82),
     radius: 5,
-    // Mirror the left-side views (3188–3190) for our right-facing master.
+    // Original broad side grip retained for saved designs.
     // The rear tip follows the seat corner and the lower edge clears the trim.
     sides: [
       [
@@ -409,6 +409,39 @@ adventure.push(
         [-42, 42],
         [-77, 44],
       ],
+    ],
+  },
+  // Photo coordinates at 710px high. Flip the photographed left side
+  // into the right-facing master. Each crop has its own local ruler scale.
+  {
+    ...suzuki,
+    name: "Painted tank · front",
+    sideOnly: true,
+    sizing: [suzuki.sizing[0], "3187 / 3189 · front end of painted tank"],
+    estimates: padSizes(95, 140, 190, 80),
+    radius: 5,
+    sides: [
+      [
+        [24, 204], [51, 166], [104, 116], [143, 82],
+        [169, 69], [265, 54], [335, 54], [361, 66],
+        [373, 100], [370, 182], [358, 203], [301, 207],
+        [119, 208], [42, 206],
+      ].map(([x, y]) => [(199 - x) / 2.2, (y - 131) / 2.2]),
+    ],
+  },
+  {
+    ...suzuki,
+    name: "Painted tank · seat end",
+    sideOnly: true,
+    sizing: [suzuki.sizing[0], "3188 / 3190 · painted tank beside seat"],
+    estimates: padSizes(95, 140, 140, 70),
+    radius: 5,
+    sides: [
+      [
+        [16, 213], [32, 199], [122, 196], [216, 184],
+        [261, 181], [273, 191], [289, 238], [311, 292],
+        [335, 338], [298, 341], [106, 344], [31, 342], [15, 326],
+      ].map(([x, y]) => [(175 - x) / 2, (y - 262) / 2]),
     ],
   },
 );
