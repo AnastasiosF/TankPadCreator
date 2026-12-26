@@ -331,7 +331,7 @@ function SectionControls({ s, change }) {
   );
 }
 
-export default function App({ lang, toggleLanguage, navigate }) {
+export default function App({ lang, toggleLanguage, navigate, requestedBike }) {
   const [history, dispatch] = useReducer(historyReducer, null, restore),
     s = history.now;
 
@@ -520,6 +520,24 @@ export default function App({ lang, toggleLanguage, navigate }) {
     />
   );
   const bike = motorcycles.find((item) => item.reference === preset?.reference);
+  useEffect(() => {
+    if (!requestedBike) return;
+    if (requestedBike === bike) return;
+    const template = adventure[requestedBike.shape - firstAdventure];
+    // Load a separate draft so Save cannot replace another bike's design.
+    dispatch({
+      type: "load",
+      patch: {
+        ...initial,
+        name: requestedBike.reference,
+        shape: requestedBike.shape,
+        color: template.color,
+        finish: template.finish ?? "Rubber grain",
+        ...template.estimates.center,
+      },
+    });
+  }, [requestedBike]);
+
   function selectPart(shape) {
     if (shape === s.shape) return;
     const part = adventure[shape - firstAdventure];

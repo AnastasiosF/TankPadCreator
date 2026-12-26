@@ -169,7 +169,15 @@ function Welcome({ lang, toggleLanguage, navigate }) {
         </p>
         <ul>
           {motorcycles.map(({ reference }) => (
-            <li key={reference}>{reference}</li>
+            <li key={reference}>
+              <a
+                href={"/builder?bike=" + encodeURIComponent(reference)}
+                onClick={navigate}
+              >
+                {reference}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </li>
           ))}
         </ul>
         <a className="launch" href="/builder" onClick={navigate}>
@@ -187,14 +195,22 @@ function Welcome({ lang, toggleLanguage, navigate }) {
   );
 }
 const inBuilder = () => location.pathname.replace(/\/$/, "") === "/builder";
+function requestedBike() {
+  const name = new URLSearchParams(location.search).get("bike");
+  return inBuilder()
+    ? motorcycles.find((item) => item.reference === name)
+    : undefined;
+}
 function Site() {
   const [lang, setLang] = useState(language);
   const [builder, setBuilder] = useState(inBuilder);
+  const [bike, setBike] = useState(requestedBike);
   const [visited, visit] = useState(inBuilder);
   useEffect(() => {
     function sync() {
       const active = inBuilder();
       if (active) visit(true);
+      setBike(requestedBike());
       setBuilder(active);
     }
     window.addEventListener("popstate", sync);
@@ -210,6 +226,7 @@ function Site() {
       return;
     e.preventDefault();
     history.pushState(null, "", e.currentTarget.href);
+    setBike(requestedBike());
     setBuilder(inBuilder());
     visit(true);
     window.scrollTo(0, 0);
@@ -231,7 +248,7 @@ function Site() {
               </div>
             }
           >
-            <Builder {...props} />
+            <Builder {...props} requestedBike={bike} />
           </Suspense>
         </div>
       )}

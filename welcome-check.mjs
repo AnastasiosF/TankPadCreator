@@ -43,6 +43,24 @@ try {
   await p.goForward();
   await p.waitForSelector("#viewer canvas");
   assert.equal(await input.inputValue(), "137");
+  await p.click(".builder-home");
+  const links = p.locator("#bikes li a");
+  const names = await links.allTextContents();
+  assert.equal(names.length, 6);
+  const direct = await links.first().getAttribute("href");
+  for (const name of names) {
+    await p.getByRole("link", { name, exact: true }).click();
+    await p.waitForFunction(
+      (value) => document.querySelector("#motorcycle")?.value === value,
+      name,
+    );
+    await p.click(".builder-home");
+  }
+  await p.goto(new URL(direct, p.url()).href);
+  await p.waitForFunction(
+    (value) => document.querySelector("#motorcycle")?.value === value,
+    names[0],
+  );
   assert.deepEqual(errors, []);
   console.log("PASS welcome page, language, navigation and unsaved edits");
 } finally {

@@ -23,7 +23,7 @@ Use **EL** or **EN** in the header to switch languages without losing edits. The
 
 ## First design
 
-Choose **Start designing** on the welcome page or bookmark [/builder](https://tankpadcreator.vercel.app/builder). The logo returns to the welcome page. Save your design before refreshing or closing the tab.
+Select a motorcycle on the welcome page to open its template directly. Choose **Start designing** to resume your work or bookmark [/builder](https://tankpadcreator.vercel.app/builder). The logo returns to the welcome page. Save your design before refreshing or closing the tab.
 
 1. **Name the design.** Click the pencil next to **Untitled design**. The name becomes part of the downloaded filename.
 2. **Choose a motorcycle and location.** Pick your bike in **Motorcycle** or keep **Universal shapes**. Select **Center** for a tank protector, **Left** or **Right** for a single knee grip, or **Pair** for both sides in one STL.
