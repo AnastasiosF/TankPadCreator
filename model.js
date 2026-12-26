@@ -1,3 +1,4 @@
+import { boltCircles } from "./bolts";
 import { padFinish, texturePaths, textureInset } from "./finishes";
 import { adventure, firstAdventure, tread } from "./adventure";
 import { layout, transformed } from "./artwork";
@@ -308,8 +309,9 @@ export function build(s, reverse = false) {
           : 0;
       add(
         // Keep both tiers registered around the heel guard bolt recesses.
-        design?.rightOnly ? outline :
-          outline.map(([x, y]) => [x * 0.94, mid + (y - mid) * 0.89]),
+        design?.rightOnly
+          ? outline
+          : outline.map(([x, y]) => [x * 0.94, mid + (y - mid) * 0.89]),
         radius,
         3,
         4.6,
@@ -506,7 +508,25 @@ export function printableMesh(group) {
       if (child.userData.decoration) decorations.push({ part, index });
       else body.push(part);
     }
-    const base = keep(Manifold.union(body));
+    let base = keep(Manifold.union(body));
+    if (
+      s.placement === "Right" &&
+      adventure[s.shape - firstAdventure]?.rightOnly
+    ) {
+      group.userData.stock = keep(base.slice(0.001)).toPolygons();
+      for (const { x, y, diameter } of boltCircles(s)) {
+        const r = diameter / 2;
+        const cylinder = keep(Manifold.cylinder(s.thickness + 2, r, r, 96));
+        const cutter = keep(cylinder.translate([x, -y, -1]));
+        const tool = keep(cutter.asOriginal());
+        byId.set(tool.originalID(), materials.indexOf(dark));
+        base = keep(base.subtract(tool));
+      }
+      // Discard any slivers isolated by a cut crossing a corner.
+      const pieces = base.decompose().map(keep);
+      if (pieces.length > 1)
+        base = pieces.reduce((a, b) => (a.volume() > b.volume() ? a : b));
+    }
     // Base contact outline includes bridges and gaps, before tank projection.
     group.userData.marks = [];
     group.userData.relief = [];

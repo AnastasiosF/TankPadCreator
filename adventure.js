@@ -87,20 +87,43 @@ export const adventure = [
     // Shallow filler-cap recess, widening shoulders and a rounded seat end.
     center: [
       [
-        [0, 9], [24, 7], [47, 0], [51, 9], [54, 53],
-        [57, 96], [56, 111], [30, 118], [0, 120],
+        [0, 9],
+        [24, 7],
+        [47, 0],
+        [51, 9],
+        [54, 53],
+        [57, 96],
+        [56, 111],
+        [30, 118],
+        [0, 120],
       ],
       [
-        [0, 131], [30, 129], [57, 122], [60, 162],
-        [54, 176], [35, 183], [0, 184],
+        [0, 131],
+        [30, 129],
+        [57, 122],
+        [60, 162],
+        [54, 176],
+        [35, 183],
+        [0, 184],
       ],
     ],
     // Right side, front to the right. Follow the seat sweep and tank crease.
-    sides: [[
-      [-80, 39], [-62, 18], [-46, -10], [-31, -35],
-      [-18, -43], [24, -45], [61, -39], [78, -24],
-      [80, 23], [69, 37], [27, 40], [-40, 43],
-    ]],
+    sides: [
+      [
+        [-80, 39],
+        [-62, 18],
+        [-46, -10],
+        [-31, -35],
+        [-18, -43],
+        [24, -45],
+        [61, -39],
+        [78, -24],
+        [80, 23],
+        [69, 37],
+        [27, 40],
+        [-40, 43],
+      ],
+    ],
   },
   {
     name: "Dune",
@@ -259,36 +282,65 @@ adventure.push(
     ...suzuki,
     name: "Lower side panel",
     sideOnly: true,
-    sizing: [suzuki.sizing[0], "Ruler photos · below the seat"],
+    sizing: [
+      suzuki.sizing[0],
+      "Ruler photos · grooved plastic below the seat, beneath the trim",
+    ],
     estimates: padSizes(95, 140, 210, 78),
     radius: 6,
-    sides: [[
-      [-80, 37], [-79, 10], [-58, -7], [-28, -24],
-      [13, -38], [43, -44], [57, -40], [80, -2],
-      [73, 28], [54, 34], [4, 41], [-42, 44],
-    ]],
+    sides: [
+      [
+        [-80, 37],
+        [-79, 10],
+        [-58, -7],
+        [-28, -24],
+        [13, -38],
+        [43, -44],
+        [57, -40],
+        [80, -2],
+        [73, 28],
+        [54, 34],
+        [4, 41],
+        [-42, 44],
+      ],
+    ],
   },
   {
     ...suzuki,
     name: "Right heel guard",
     sideOnly: true,
     rightOnly: true,
-    sizing: [suzuki.sizing[0], "Ruler photos · resizing changes bolt spacing. Test both notches on paper"],
+    sizing: [
+      suzuki.sizing[0],
+      "Ruler photos · resizing changes bolt spacing. Test both notches on paper",
+    ],
     estimates: padSizes(95, 140, 155, 135),
     radius: 3,
     // Right-side photo 3185, normalized from a 1320px-wide view.
-    // Open scallops clear the fasteners at (559,297) and (524,604).
-    // Leave the rear slot and recessed forward triangle uncovered.
-    sides: [[
-      [382, 322], [452, 298], [503, 282],
-      [505, 309], [512, 326], [526, 341], [543, 350],
-      [561, 352], [581, 348], [601, 336],
-      [610, 398], [656, 453], [659, 560],
-      [711, 580], [766, 598], [768, 611], [657, 610],
-      [578, 617], [575, 592], [568, 576], [554, 562],
-      [535, 553], [514, 552], [493, 560], [476, 574],
-      [463, 533], [397, 476], [390, 385],
-    ].map(([x,y]) => [(x-575)/2.45,(y-449.5)/4])],
+    // Solid stock behind both fasteners. The editable tools cut through
+    // both tiers after sizing, before artwork and tread are generated.
+    sides: [
+      [
+        [382, 322],
+        [452, 298],
+        [503, 282],
+        [590, 282],
+        [601, 336],
+        [610, 398],
+        [656, 453],
+        [659, 560],
+        [711, 580],
+        [766, 598],
+        [768, 611],
+        [657, 610],
+        [578, 617],
+        [493, 617],
+        [476, 574],
+        [463, 533],
+        [397, 476],
+        [390, 385],
+      ].map(([x, y]) => [(x - 575) / 2.45, (y - 449.5) / 4]),
+    ],
   },
 );
 

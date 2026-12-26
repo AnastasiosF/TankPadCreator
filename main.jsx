@@ -1,3 +1,5 @@
+import { defaultBolts } from "./bolts";
+import { BoltEditor } from "./BoltEditor";
 import {
   DesignLibrary,
   readLibrary,
@@ -60,6 +62,7 @@ import { createPreview } from "./preview";
 const curveDefaults = { dropX: 0, dropY: 0 };
 const origin = { x: 0, y: 0, rotation: 0 };
 const initial = {
+  bolts: null,
   name: "Untitled design",
   text: "",
   font: language === "el" ? "DejaVu Sans" : "Inter",
@@ -612,6 +615,16 @@ function App() {
               </button>
             ))}
           </div>
+          {preset?.rightOnly && side && (
+            <button
+              id="editBolts"
+              className="float"
+              onClick={() => open("bolts")}
+            >
+              <Focus />
+              {t("Bolt cutouts")}
+            </button>
+          )}
           <div className="float history">
             <button
               title={t("Undo")}
@@ -696,11 +709,14 @@ function App() {
                             : spec?.side || [160, 94];
                         change({
                           placement: location,
-                          ...(preset?.sideOnly && (location === "Center" || preset.rightOnly) && {
-                            shape: firstAdventure + 1,
-                            ...adventure[1].estimates[location === "Center" ? "center" : "side"],
-                            otherPad: null,
-                          }),
+                          ...(preset?.sideOnly &&
+                            (location === "Center" || preset.rightOnly) && {
+                              shape: firstAdventure + 1,
+                              ...adventure[1].estimates[
+                                location === "Center" ? "center" : "side"
+                              ],
+                              otherPad: null,
+                            }),
                           ...(location === "Center" || !side
                             ? {
                                 ...origin,
@@ -793,7 +809,9 @@ function App() {
                         change({
                           shape,
                           color,
-                          ...(adventure[index].rightOnly && { placement: "Right" }),
+                          ...(adventure[index].rightOnly && {
+                            placement: "Right",
+                          }),
                           finish: adventure[index].finish ?? "Rubber grain",
                           ...(estimates &&
                             s.shape !== shape && {
@@ -807,9 +825,38 @@ function App() {
                         aria-hidden="true"
                         viewBox={side ? "-85 -50 170 100" : "-62 -1 124 186"}
                       >
-                        {(side ? sides : center).map((points, i) => (
-                          <polygon key={i} points={points.join(" ")} />
-                        ))}
+                        {adventure[index].rightOnly && (
+                          <mask id="heel-sample">
+                            <rect
+                              x="-85"
+                              y="-50"
+                              width="170"
+                              height="100"
+                              fill="white"
+                            />
+                            {defaultBolts.map(({ x, y, diameter }, i) => (
+                              <ellipse
+                                key={i}
+                                cx={x * 158}
+                                cy={y * 84}
+                                rx={(diameter * 79) / 155}
+                                ry={(diameter * 42) / 135}
+                                fill="black"
+                              />
+                            ))}
+                          </mask>
+                        )}
+                        <g
+                          mask={
+                            adventure[index].rightOnly
+                              ? "url(#heel-sample)"
+                              : undefined
+                          }
+                        >
+                          {(side ? sides : center).map((points, i) => (
+                            <polygon key={i} points={points.join(" ")} />
+                          ))}
+                        </g>
                       </svg>
                       <span>
                         {t(name)}
@@ -850,6 +897,7 @@ function App() {
                     onClick={() =>
                       change({
                         ...estimates[padType],
+                        ...(preset.rightOnly && { bolts: null }),
                         sections: null,
                         sectionBase: null,
                       })
@@ -1039,7 +1087,9 @@ function App() {
               [
                 "length",
                 side ? "Height" : "Length",
-                side ? Math.min(40, Math.floor(s.length)) : Math.min(110, Math.floor(s.length)),
+                side
+                  ? Math.min(40, Math.floor(s.length))
+                  : Math.min(110, Math.floor(s.length)),
                 side ? 135 : Math.max(250, Math.ceil(s.length)),
               ],
               ["thickness", "Thickness", 2, 8, 0.5],
@@ -1226,6 +1276,19 @@ function App() {
           load={loadSaved}
           rename={identity}
           close={close}
+        />
+      )}
+      {modal === "bolts" && (
+        <BoltEditor
+          s={s}
+          stock={preview.current.stock()}
+          close={close}
+          Field={Field}
+          apply={(bolts) => {
+            change({ bolts });
+            close();
+            switchView("Top");
+          }}
         />
       )}
       {modal === "pdf" && (

@@ -1,10 +1,17 @@
 const greek = {
+  "Bolt cutouts": "Εγκοπές βιδών",
+  Bolt: "Βίδα",
+  Diameter: "Διάμετρος",
+  "Drag a number to move. Drag its right handle to resize. X right, Y down from center (mm).":
+    "Σύρετε τον αριθμό για μετακίνηση ή τη δεξιά λαβή για διάμετρο. Από το κέντρο σε mm, X δεξιά και Y κάτω.",
   "Lower side panel": "Κάτω πλαϊνό κάλυμμα",
   "Right heel guard": "Δεξί προστατευτικό φτέρνας",
   "Ruler photos · center strip": "Φωτογραφίες με χάρακα · κεντρική λωρίδα",
   "Ruler photos · upper tank": "Φωτογραφίες με χάρακα · άνω ρεζερβουάρ",
-  "Ruler photos · below the seat": "Φωτογραφίες με χάρακα · κάτω από τη σέλα",
-  "Ruler photos · resizing changes bolt spacing. Test both notches on paper": "Φωτογραφίες με χάρακα · η αλλαγή μεγέθους αλλάζει την απόσταση των εγκοπών. Ελέγξτε και τις δύο σε χαρτί",
+  "Ruler photos · grooved plastic below the seat, beneath the trim":
+    "Φωτογραφίες με χάρακα · αυλακωτό πλαστικό κάτω από τη σέλα και τη λωρίδα",
+  "Ruler photos · resizing changes bolt spacing. Test both notches on paper":
+    "Φωτογραφίες με χάρακα · η αλλαγή μεγέθους αλλάζει την απόσταση των εγκοπών. Ελέγξτε και τις δύο σε χαρτί",
   Library: "Βιβλιοθήκη",
   "Design library": "Βιβλιοθήκη σχεδίων",
   "Save as": "Αποθήκευση ως",

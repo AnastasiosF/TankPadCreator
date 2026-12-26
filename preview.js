@@ -225,6 +225,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
       s.thickness,
       s.shape,
       s.connected,
+      s.bolts,
       s.bridgeWidth,
       s.bridgeThickness,
       s.sections,
@@ -406,6 +407,7 @@ export function createPreview(el, notify, onMove, onZoom, thumbnail) {
       relief: patches.map(({ mesh }) => mesh.userData.relief),
       marks: patches.map(({ mesh }) => mesh.userData.marks),
     }),
+    stock: () => flat.userData.stock,
     outlines: () => flat.userData.outlines,
     current: () => {
       if ((model && !bike) || !valid) return null;

@@ -761,3 +761,18 @@ dialog.library {width:min(720px,95vw);max-height:88dvh;padding:20px;}
 .library-actions .primary {width:auto;}
 .library-actions svg {width:16px;}
 .design-grid button:last-child {color:#bb3021;}
+#editBolts {top:72px;left:20px;padding:8px 12px;font-size:13px;}
+.bolt-editor[open] {width:min(840px,96vw);height:min(740px,94dvh);max-height:96dvh;display:flex;flex-direction:column;gap:12px;padding:16px;}
+.bolt-editor .line {gap:8px;}
+.bolt-editor h2 {flex:1;font-size:16px;}
+.bolt-editor .line button {width:auto;padding:0 10px;}
+.bolt-editor > svg {width:100%;flex:1;min-height:180px;background:radial-gradient(#d7dade .8px,transparent 1px) center/18px 18px,#f4f5f7;border-radius:12px;touch-action:none;user-select:none;}
+.bolt-center {cursor:move;}
+.bolt-size {cursor:ew-resize;}
+.bolt-tools {width:min(450px,100%);margin:auto;}
+.bolt-tools .locations {margin:0;}
+.bolt-tools p {font-size:12px;line-height:1.4;color:#545966;margin:8px 0;}
+.bolt-tools .row {margin-top:5px;gap:7px;}
+.bolt-tools input {margin:0;min-width:0;}
+.bolt-tools input[type=range] {flex:1;padding:0;}
+.bolt-tools input[type=number] {padding:0;}
